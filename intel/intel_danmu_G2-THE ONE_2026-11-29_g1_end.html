@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G2 vs THE ONE · G1 局末/局间弹幕情报</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5ea;
+      --accent: #0071e3;
+      --accent-soft: #eef6ff;
+      --muted: #f7f7f9;
+      --warning-soft: #fff8e8;
+      --warning-ink: #7a5411;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      padding: 28px 16px 52px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: min(100%, 940px); margin: 0 auto; }
+    .hero { padding: 6px 4px 18px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 5px;
+      font-size: clamp(25px, 4vw, 34px);
+      line-height: 1.22;
+      letter-spacing: -.025em;
+    }
+    .sub { color: var(--sub); font-size: 13px; }
+    .status {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border: 1px solid rgba(0, 113, 227, .18);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f7fbff 0%, var(--accent-soft) 100%);
+    }
+    .status-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(0, 113, 227, .10);
+    }
+    .status-note { margin-top: 7px; color: #3a3a3c; font-size: 13px; }
+    .cutline {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 113, 227, .12);
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .card {
+      margin-top: 16px;
+      padding: 22px;
+      border: 1px solid rgba(0, 0, 0, .025);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .035), 0 8px 24px rgba(0, 0, 0, .025);
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 19px;
+      line-height: 1.4;
+      letter-spacing: -.012em;
+    }
+    h2 .no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 26px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+    p { margin: 0; }
+    p + p { margin-top: 8px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--muted);
+    }
+    .metric .k { color: var(--sub); font-size: 11px; line-height: 1.4; }
+    .metric .v { margin-top: 3px; font-size: 18px; font-weight: 780; line-height: 1.3; }
+    .metric .v small { color: var(--sub); font-size: 11px; font-weight: 500; }
+    .finding {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .finding:first-of-type { border-top: 0; padding-top: 4px; }
+    .finding .label { color: var(--sub); font-size: 12px; font-weight: 700; }
+    .finding .body { min-width: 0; font-size: 14px; }
+    .finding strong { font-weight: 750; }
+    .tags, .tag-row { display: inline-flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0 3px; vertical-align: 1px; }
+    .tag-row { margin-left: 0; }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #0059b3;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.65;
+      white-space: nowrap;
+    }
+    .tag.neutral {
+      background: #f0f0f2;
+      color: #55555a;
+    }
+    .tag.warn {
+      background: var(--warning-soft);
+      color: var(--warning-ink);
+    }
+    .gap {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: #f8f8fa;
+      border-left: 3px solid var(--accent);
+      color: #3a3a3c;
+      font-size: 13px;
+    }
+    .sources {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .source-box {
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+    .source-box .k { color: var(--sub); font-size: 11px; font-weight: 700; }
+    .source-box .v { margin-top: 4px; color: var(--ink); line-height: 1.55; }
+    .system-slot {
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 22px;
+      border: 1px dashed #d2d2d7;
+      border-radius: 14px;
+      background: #fafafa;
+      color: var(--sub);
+      text-align: center;
+      font-size: 13px;
+    }
+    .system-slot strong { color: var(--ink); }
+    .summary-strip {
+      padding: 14px 15px;
+      border-radius: 13px;
+      background: var(--muted);
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .board-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .board-card.wide { grid-column: 1 / -1; }
+    .board-kicker {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 780;
+      letter-spacing: .04em;
+    }
+    .board-title { margin: 5px 0 7px; font-size: 17px; font-weight: 780; }
+    .board-copy { color: #3a3a3c; font-size: 13.5px; }
+    .board-copy + .board-copy { margin-top: 7px; }
+    .micro { color: var(--sub); font-size: 11.5px; }
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .breakdown-item {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .breakdown-item b { display: block; color: var(--ink); font-size: 16px; }
+    details {
+      margin-top: 10px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+    .table-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--sub); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .risk-low {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #f0f0f2;
+      color: #4b4b50;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .discipline {
+      margin-top: 13px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #164b77;
+      font-size: 12.5px;
+    }
+    footer {
+      padding: 18px 4px 0;
+      color: var(--sub);
+      font-size: 11px;
+      line-height: 1.65;
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      body { padding: 20px 12px 40px; }
+      .card { padding: 18px; border-radius: 16px; }
+      .metrics, .breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sources, .board { grid-template-columns: 1fr; }
+      .board-card.wide { grid-column: auto; }
+    }
+    @media (max-width: 520px) {
+      .finding { grid-template-columns: 1fr; gap: 3px; }
+      .finding .label { font-weight: 750; }
+      h2 { align-items: flex-start; font-size: 17px; }
+      table { min-width: 620px; }
+      th, td { padding: 8px 6px; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">G2-THE ONE 2026-11-29 g1 end</b></div>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Danmu Intel · G1 Game Review</div>
+      <h1>G2 vs THE ONE · G1 局末/局间情报</h1>
+      <div class="sub">CS2 · PGL Major Singapore Stage 2 · BO3 · 2026-11-29 · slug: cs2-g2-one6-2026-11-29</div>
+      <div class="status">
+        <div class="status-main">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>局中·非终局，结果待定</span>
+        </div>
+        <div class="status-note">
+          当前节点：G1｜局末/局间（GAME-REVIEW）。Polymarket Game 1 Winner 市场结算指向 G2（A 侧）；
+          官方赛果、逐回合过程与最终比分仍待核对。本页将“市场结算”与“官方事实”分开，不把市场结果当成完整复盘。
+        </div>
+        <div class="status-note">
+          进度以弹幕口径为准：本窗口未见可明确归属 G2–THE ONE 的逐回合比分或终局口令，小分与过程细节为
+          <strong>样本不足</strong>。
+        </div>
+        <div class="cutline">
+          弹幕采集截止：16:44（北京） · 数据窗口：16:00–16:44（北京） · 样本 5,338 条 / 2,017 位活跃用户
+        </div>
+      </div>
+    </header>
+    <section class="card">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <div class="metrics" aria-label="本场切片样本规模">
+        <div class="metric">
+          <div class="k">切片弹幕</div>
+          <div class="v">5,338 <small>条</small></div>
+        </div>
+        <div class="metric">
+          <div class="k">弹幕密度</div>
+          <div class="v">121.1 <small>条/分钟</small></div>
+        </div>
+        <div class="metric">
+          <div class="k">G2 直接提及</div>
+          <div class="v">42 <small>条 · 规则层</small></div>
+        </div>
+        <div class="metric">
+          <div class="k">THE ONE 直接提及</div>
+          <div class="v">1 <small>条</small></div>
+        </div>
+      </div>
+      <div class="finding">
+        <div class="label">地图与禁选</div>
+        <div class="body">
+          <strong>样本不足。</strong>本窗口没有能把地图、地图顺序或选图/禁图归属唯一绑定到 G2 或 THE ONE 的有效回答。
+          <span class="tags"><span class="tag">本场弹幕</span><span class="tag neutral">弹幕口径·待官方</span></span>
+          <div class="micro">
+            16:01:17 仅出现“G2 出图了吗”的询问；16:03–16:44 的“遗迹、迷城、叉车”等大量地图讨论均落在 LVG–Eternal Fire 或旁场语境，未混入本场。
+          </div>
+        </div>
+      </div>
+      <div class="finding">
+        <div class="label">阵容与焦点</div>
+        <div class="body">
+          <strong>完整阵容无本场弹幕依据。</strong>可直接关联 G2 的焦点信息只有 16:09:25“G2 的狙击手怎么了？”及 16:15:24“G2 主要看 r1nkle 状态”；这两条描述关注点，不能替代官方地图阵容表。
+          <span class="tags"><span class="tag">本场弹幕</span><span class="tag neutral">推测·待验证</span></span>
+        </div>
+      </div>
+      <div class="finding">
+        <div class="label">BP 后战绩</div>
+        <div class="body">
+          <strong>无战绩情报提及。</strong>未见 G2 或 THE ONE 的队伍×地图强图、历史胜率、零封记录或地图熟练度战绩。
+          <span class="tags"><span class="tag">本场弹幕</span></span>
+        </div>
+      </div>
+      <div class="sources" aria-label="数据源完整性">
+        <div class="source-box">
+          <div class="k">实际数据源</div>
+          <div class="v">虎牙 CSBOY 官方 123321（4,648 条）<br>虎牙 CSBOY-Mo 321123（690 条）</div>
+        </div>
+        <div class="source-box">
+          <div class="k">本场关联质量</div>
+          <div class="v">G2 42 条；THE ONE 1 条<br>大量样本属于其他比赛、赛程闲聊或主播互动</div>
+        </div>
+        <div class="source-box">
+          <div class="k">缺口</div>
+          <div class="v">登记源中的 BLAST 官方与 KICK 未进入本切片；缺少可归属本场的多平台 BP/回合样本</div>
+        </div>
+      </div>
+      <div class="gap">
+        <strong>数据关联告警：</strong>
+        两个已采房间在本窗口并未稳定锁定 G2–THE ONE，后半段明确转看 LVG 等场次。因此本页不把旁场地图、比分、GG 或“图一没了”等词写入本场，也不据旁场弹幕推断 G2 小局过程。
+        <span class="tags"><span class="tag neutral">数据缺口</span><span class="tag">本场弹幕（仅直接样本）</span></span>
+      </div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">本局结果（官方结算·已确认）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">G2</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:100%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">100%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">THE ONE</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:0%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">0%</span></div><div class="note">本局官方结算：<b>G2 胜</b>（Polymarket Game N Winner 结算确认，结果展示：胜方 100% / 负方 0%）。</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">G2</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NertZ</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">huNter-</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">r1nkle</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">9.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">HeavyGod</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.8</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">9人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MATYS</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">1win</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ax1Le</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ArtFr0st</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">nafany</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">BELCHONOKK</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.4</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">5人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">fame</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 炙热沙城Ⅱ</div><div class="note" data-rat-ts="1795942060" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 16:47:40（北京时间）</div><!-- SITUATION:RATINGS:END --></div>
+    <section class="card">
+      <h2><span class="no">3</span>方向性情报板（正锚×负锚×共识×灰信号条件预测）</h2>
+      <div class="summary-strip">
+        <strong>一句话方向：</strong>
+        可归属 G2 的弹幕以看好和惊讶抬升为主，但“狙击手、不会进攻、追分困难”同时出现；由于地图和比分样本不足，只能形成弱锚与“共识不足”，不能升级为多源确认的胜负判断。
+        <span class="tag-row">
+          <span class="tag">本场弹幕</span>
+          <span class="tag neutral">模型二次判定</span>
+          <span class="tag neutral">样本不足</span>
+        </span>
+      </div>
+      <div class="board">
+        <article class="board-card">
+          <div class="board-kicker">正锚点 · 看好谁赢</div>
+          <div class="board-title">G2 · 弱正锚（情绪与韧性）</div>
+          <div class="board-copy">
+            16:05:59“G2 最近挺猛”、16:07:11“G2 行啊，换个队估计都保了”、16:07:52“我选的就是 G2 3-0”，至 16:08:08“G2 肯定要 3-0”形成连续的 G2 正面预期。
+          </div>
+          <div class="board-copy micro">
+            对象：G2 · 依据：观众正面情绪及一回合韧性称赞，不是地图/阵容/历史战绩 · 时间：16:05–16:08（北京） · 验证：Polymarket G1 Winner 指向 G2，官方过程待定。
+          </div>
+          <div class="tag-row">
+            <span class="tag">本场弹幕</span>
+            <span class="tag">模型二次判定</span>
+            <span class="tag neutral">两房部分共振</span>
+            <span class="tag neutral">盘口仅作方向校验</span>
+          </div>
+        </article>
+        <article class="board-card">
+          <div class="board-kicker">负锚点 · 看衰谁输</div>
+          <div class="board-title">G2 · 弱负锚（本局执行担忧）</div>
+          <div class="board-copy">
+            16:09:25 追问“G2 的狙击手怎么了”，16:12:47 表示“上半场能拿 3 分，下半场我都不知道 G2 咋赢”，16:13:57 直指“G2 不会进攻”，三条指向 G2 的枪位、追分与进攻执行。
+          </div>
+          <div class="board-copy micro">
+            对象：G2 · 依据：观众对狙击手状态、进攻执行和追分能力的即时质疑 · 时间：16:09–16:14（北京） · 验证：缺少官方回合数据，暂不能判断是否应验。
+          </div>
+          <div class="tag-row">
+            <span class="tag">本场弹幕</span>
+            <span class="tag">模型二次判定</span>
+            <span class="tag neutral">两房部分共振</span>
+            <span class="tag neutral">结果待官方核对</span>
+          </div>
+        </article>
+        <article class="board-card wide">
+          <div class="board-kicker">群体共识 · 含分歧与样本量</div>
+          <div class="board-title">共识不足（G2 话题偏热，非明确胜负共识）</div>
+          <div class="board-copy">
+            可明确点名 G2 的样本为 42 条，THE ONE 仅 1 条；该条“THE ONE 要赢啊，不然作业要寄了”表达投注作业诉求，不是比赛表现证据。G2 样本内，正面预期与三条本局执行担忧并存，属于方向分歧而非一致共识。
+          </div>
+          <div class="breakdown" aria-label="样本构成">
+            <div class="breakdown-item"><b>5,338</b>切片弹幕<br><span class="micro">2017 位活跃用户</span></div>
+            <div class="breakdown-item"><b>42</b>G2 直接提及<br><span class="micro">规则层</span></div>
+            <div class="breakdown-item"><b>1</b>THE ONE 直接提及<br><span class="micro">作业向</span></div>
+            <div class="breakdown-item"><b>17</b>灰信号原始候选<br><span class="micro">全部未绑定本场</span></div>
+          </div>
+          <div class="board-copy micro" style="margin-top:10px">
+            全窗叙事主线为正面 218 / 负面 201（净 +17），但这是跨话题复合理线，不能等同于 G2–THE ONE 的胜负投票。
+          </div>
+          <div class="table-scroll" style="margin-top:10px">
+            <table aria-label="规则层全窗叙事时间线">
+              <thead>
+                <tr>
+                  <th>北京时间窗口</th>
+                  <th>样本</th>
+                  <th>正 / 负</th>
+                  <th>净值</th>
+                  <th>叙事判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>16:00–16:07</td><td>1,014</td><td>51 / 14</td><td>+37</td><td>正面</td></tr>
+                <tr><td>16:08–16:16</td><td>783</td><td>24 / 12</td><td>+12</td><td>正面</td></tr>
+                <tr><td>16:17–16:25</td><td>852</td><td>48 / 37</td><td>+11</td><td>正面</td></tr>
+                <tr><td>16:26–16:34</td><td>1,083</td><td>30 / 74</td><td>−44</td><td>负面</td></tr>
+                <tr><td>16:35–16:44</td><td>1,606</td><td>65 / 64</td><td>+1</td><td>分歧</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="board-copy micro" style="margin-top:8px">
+            转折点：16:36 为负面峰值（256 条，正 7 / 负 9），16:38 转为正面峰值（364 条，正 11 / 负 1）。这两段主要来自旁场与综合闲聊，只作全窗叙事背景，不直接升级为 G2 群体共识。
+          </div>
+          <details>
+            <summary>neutral_salvage 二次判定（仅列进入方向判断的 G2 候选）</summary>
+            <div class="table-scroll">
+              <table aria-label="中性候选二次判定">
+                <thead>
+                  <tr><th>时间（北京）</th><th>候选</th><th>二次判定</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>16:05:05</td><td>G2 怎么一下好起来了</td><td>真实正面惊讶，纳入弱正锚</td></tr>
+                  <tr><td>16:05:15</td><td>G2 我放的 3-0</td><td>赛程预期，纳入正面样本</td></tr>
+                  <tr><td>16:05:44</td><td>G2 和 FUT 一定要 3-0 啊</td><td>作业预期，纳入正面样本但降置信</td></tr>
+                  <tr><td>16:07:11</td><td>G2 行啊，换个队估计都保了</td><td>真实正面，纳入韧性弱锚</td></tr>
+                  <tr><td>16:07:36</td><td>G2 不会要 3-0 了吧</td><td>正向惊讶，纳入正面样本</td></tr>
+                  <tr><td>16:07:52</td><td>G2 凭什么不能 3-0！我选的就是 G2 3-0！</td><td>明确看好，纳入正锚</td></tr>
+                  <tr><td>16:08:08</td><td>G2 肯定要 3-0 啊</td><td>明确看好，纳入正锚</td></tr>
+                  <tr><td>16:01:17</td><td>G2 出图了吗</td><td>纯询问，不纳入</td></tr>
+                  <tr><td>16:01:28</td><td>g2 能赢吗</td><td>纯疑问，不纳入</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="micro" style="margin-top:8px">
+              其余 31 条候选分别属于 MongolZ、FaZe、donk、ZywOo、Eternal Fire、LVG、AG 等对象，或为无情绪的看播、主播与赛程闲聊；均未写入 G2–THE ONE 的方向板。
+            </p>
+          </details>
+        </article>
+        <article class="board-card wide">
+          <div class="board-kicker">灰信号条件预测</div>
+          <div class="board-title">今日无本场灰信号 · 条件方向：无</div>
+          <div class="board-copy">
+            规则层记录 17 条灰信号候选，但可读样本全部指向主播玩梗、LVG 收购/解散或旁场“送分”吐槽，没有一条可明确绑定 G2、THE ONE 或其队员。
+          </div>
+          <div class="board-copy micro">
+            若兑现指向：不适用。无本场对象绑定、无两房集中指控、无本场盘口数字重合，不能据此预测任一方输赢，也不能据此认定比赛异常。
+          </div>
+          <div class="tag-row">
+            <span class="tag">本场弹幕</span>
+            <span class="tag neutral">观众质疑，非结论</span>
+            <span class="tag neutral">盘口对照缺失</span>
+          </div>
+        </article>
+        <article class="board-card wide">
+          <div class="board-kicker">口径纠偏</div>
+          <div class="board-copy">
+            <code>win_signal</code> 将“THE ONE 要赢啊，不然作业要寄了”计为 G2 的 1 票，文本对象与字段方向冲突。本页不采用该票；规则层 4 条 <code>odds_discussion</code> 候选实为“无用人头/拼人头”的击杀讨论，也不作为本场盘口证据。
+          </div>
+          <div class="tag-row">
+            <span class="tag neutral">对象映射异常</span>
+            <span class="tag neutral">盘口候选误分类</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="card">
+      <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <div class="finding">
+        <div class="label">本场可归属</div>
+        <div class="body">
+          <strong>今日无灰信号。</strong>没有观众质疑可明确指向 G2、THE ONE 或其队员，也没有形成两房集中共振或与本场盘口价格重合。
+          <span class="tags"><span class="tag">本场弹幕</span><span class="tag neutral">风险未确认</span></span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table aria-label="未纳入本场的灰信号候选">
+          <thead>
+            <tr>
+              <th>候选与时间</th>
+              <th>指向对象</th>
+              <th>风险等级</th>
+              <th>纪律与处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>“马西西操控比赛”<br><span class="micro">16:01:38（北京） · 单条</span></td>
+              <td>主播马西西</td>
+              <td><span class="risk-low">低 · 主播玩梗</span></td>
+              <td>观众质疑，非结论；上下文是“看谁谁输”的直播间梗，不指向参赛队，不认定比赛异常。</td>
+            </tr>
+            <tr>
+              <td>“买了吧 / 不买了 / 买断 / 接盘”簇<br><span class="micro">16:02–16:05（北京） · 多用户</span></td>
+              <td>LVG 收购、转会与解散话题</td>
+              <td><span class="risk-low">低 · 旁场话题</span></td>
+              <td>观众质疑，非结论；属于俱乐部交易与人员去留讨论，不是本场盘口或故意失误指控。</td>
+            </tr>
+            <tr>
+              <td>“故意送分 / 卖分 / LVG 吃了”<br><span class="micro">16:27–16:44（北京） · 旁场集中段</span></td>
+              <td>LVG–Eternal Fire 等旁场对象</td>
+              <td><span class="risk-low">低 · 对象错场</span></td>
+              <td>观众质疑，非结论；没有 G2 / THE ONE 队别绑定，整段排除，不进入本场风险预测或兑现统计。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="discipline">
+        风险标注纪律：灰信号仅作观众质疑与后续观察线索，不能证明假赛、剧本或选手故意失误。本页盘口对照只采用 Polymarket 的 G1 Winner 方向作事后校验，不把结算价写成官方比分，也不提供交易方向。
+        <span class="tag-row">
+          <span class="tag neutral">观众质疑，非结论</span>
+          <span class="tag">盘口待官方核对</span>
+          <span class="tag">结果待定</span>
+        </span>
+      </div>
+    </section>
+    <footer>
+      局中只读快照 · 数据截至 16:44（北京） · 本场地图、完整阵容、逐回合比分与灰信号样本不足时不硬造情报
+    </footer>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
