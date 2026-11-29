@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G2 vs THE ONE · G2 局中弹幕情报快照</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5ea;
+      --muted: #f8f8fa;
+      --accent: #0071e3;
+      --accent-soft: #eaf4ff;
+      --warn: #9a5b00;
+      --warn-soft: #fff7e8;
+      --risk: #b42318;
+      --risk-soft: #fff1f0;
+      --ok: #18794e;
+      --ok-soft: #eef9f3;
+      --radius: 20px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .035), 0 10px 30px rgba(0, 0, 0, .045);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% -16%, rgba(0, 113, 227, .075), transparent 34rem),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: min(1060px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+    .hero,
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, .045);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .hero-main { padding: 26px 28px 22px; }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 5vw, 42px);
+      line-height: 1.16;
+      letter-spacing: -.035em;
+    }
+    .subtitle {
+      margin-top: 9px;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .state-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: #7a3d00;
+      background: #fff1d6;
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+    .state::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      border-radius: 50%;
+      background: #d97706;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, .13);
+    }
+    .tag,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .tag {
+      padding: 6px 8px;
+      color: #2f5f87;
+      background: var(--accent-soft);
+    }
+    .tag.neutral {
+      color: #5f6368;
+      background: #f0f1f3;
+    }
+    .tag.warn {
+      color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .tag.risk {
+      color: var(--risk);
+      background: var(--risk-soft);
+    }
+    .badge {
+      padding: 7px 10px;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .badge.warn {
+      color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .badge.ok {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .badge.risk {
+      color: var(--risk);
+      background: var(--risk-soft);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      background: #fbfbfc;
+    }
+    .metric {
+      min-height: 76px;
+      padding: 14px 16px;
+      border-right: 1px solid var(--line);
+    }
+    .metric:last-child { border-right: 0; }
+    .metric b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: -.02em;
+    }
+    .metric span {
+      display: block;
+      margin-top: 5px;
+      color: var(--sub);
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+    .window {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 28px;
+      border-top: 1px solid var(--line);
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .window strong { color: var(--ink); }
+    .source-note {
+      margin: 0 0 18px;
+      padding: 13px 16px;
+      border: 1px solid #f0d9ad;
+      border-radius: 14px;
+      color: #66420d;
+      background: var(--warn-soft);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .card {
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .card-head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 0;
+      font-size: clamp(18px, 3.5vw, 23px);
+      line-height: 1.32;
+      letter-spacing: -.02em;
+    }
+    h2 .no {
+      display: inline-grid;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .card-body { padding: 20px 24px 24px; }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    p {
+      margin: 7px 0;
+      color: #3a3a3c;
+      font-size: 13.5px;
+    }
+    .micro {
+      color: var(--sub);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    .subgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .subcard {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfcfd;
+    }
+    .empty {
+      display: inline-flex;
+      margin: 4px 0 7px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: #67676c;
+      background: #f0f1f3;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .system-note {
+      padding: 14px 16px;
+      border: 1px dashed #c8d7e8;
+      border-radius: 14px;
+      color: #395f84;
+      background: #f7fbff;
+      font-size: 12.5px;
+    }
+    .win-row {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr) 54px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+    .bar {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eceef1;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    .win-row:last-of-type .bar > i { background: #ff3b30; }
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .rating {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--muted);
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .rating b {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+    .direction-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--muted);
+    }
+    .direction-strip strong { font-size: 13.5px; }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .board {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fcfcfd;
+    }
+    .board.positive { border-top: 3px solid var(--ok); }
+    .board.negative { border-top: 3px solid var(--risk); }
+    .board.consensus { border-top: 3px solid var(--accent); }
+    .board.gray { border-top: 3px solid #8e8e93; }
+    .board-title {
+      margin: 5px 0 8px;
+      font-size: 17px;
+      font-weight: 780;
+      line-height: 1.3;
+      letter-spacing: -.018em;
+    }
+    .tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .facts {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 6px 10px;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+    .facts dt {
+      color: var(--sub);
+      font-weight: 650;
+    }
+    .facts dd {
+      min-width: 0;
+      margin: 0;
+      color: #303033;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .timeitem {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .timeitem b {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+    summary {
+      padding: 12px 14px;
+      color: #3a3a3c;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .details-body {
+      padding: 0 14px 14px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    th,
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--sub);
+      background: #fafafa;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .none-box {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--muted);
+    }
+    .none-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+    .discipline {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #8a2d24;
+      background: var(--risk-soft);
+      font-size: 12px;
+      line-height: 1.62;
+    }
+    footer {
+      padding: 24px 4px 0;
+      color: var(--sub);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    @media (max-width: 860px) {
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .metric:nth-child(3n) { border-right: 0; }
+      .metric:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+      .subgrid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap {
+        width: min(100% - 18px, 1060px);
+        padding-top: 12px;
+      }
+      .hero-main,
+      .card-head,
+      .card-body { padding-left: 17px; padding-right: 17px; }
+      .window {
+        grid-template-columns: 1fr;
+        padding: 13px 17px;
+      }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric,
+      .metric:nth-child(3n) { border-right: 1px solid var(--line); }
+      .metric:nth-child(2n) { border-right: 0; }
+      .metric:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+      .board-grid,
+      .rating-grid,
+      .timeline { grid-template-columns: 1fr; }
+      .direction-strip {
+        display: block;
+      }
+      .direction-strip .badge {
+        margin-top: 8px;
+      }
+      .facts { grid-template-columns: 64px minmax(0, 1fr); }
+      .tag { white-space: normal; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">G2-THE ONE 2026-11-29 g2 mid</b></div>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="kicker">Danmu Intel · Live Snapshot</div>
+        <h1>G2 vs THE ONE<br>第 2 小局局中弹幕快照</h1>
+        <div class="subtitle">CS2 · PGL Major Singapore Stage 2 · BO3 · 2026-11-29 · slug: cs2-g2-one6-2026-11-29</div>
+        <div class="state-line">
+          <span class="state">局中·非终局，结果待定</span>
+          <span class="badge">G2｜局中（MID-GAME）</span>
+          <span class="badge warn">进度：弹幕口径·样本不足</span>
+        </div>
+      </div>
+      <div class="metrics" aria-label="本节点数据概览">
+        <div class="metric"><b>2,052</b><span>弹幕样本</span></div>
+        <div class="metric"><b>904</b><span>活跃用户</span></div>
+        <div class="metric"><b>14</b><span>G2 直接提及</span></div>
+        <div class="metric"><b>0</b><span>THE ONE 直接提及</span></div>
+        <div class="metric"><b>111.9</b><span>条 / 分钟</span></div>
+        <div class="metric"><b>18 分钟</b><span>采集窗口</span></div>
+      </div>
+      <div class="window">
+        <div><strong>弹幕采集截止：</strong>17:05（北京；UTC 09:05）<br><strong>数据窗口：</strong>16:47–17:05（北京；UTC 08:47–09:05）</div>
+        <div>实际源：虎牙 CSBOY 123321、CSBOY-Mo 321123</div>
+      </div>
+    </header>
+    <div class="source-note">
+      <strong>数据关联告警：</strong>两个已采房间本窗口主要在播 LVG–Eternal Fire，图间仍等待旁场第二图。可明确指向 G2 的样本仅 14 条，THE ONE 为 0；因此不把 LVG 的地图、比分、失误或灰信号写入 G2–THE ONE。登记采集集中的 BLAST、KICK 未进入本节点切片，属多平台覆盖缺口。
+    </div>
+    <section class="card" aria-labelledby="bp-heading">
+      <div class="card-head">
+        <h2 id="bp-heading"><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      </div>
+      <div class="card-body">
+        <div class="subgrid">
+          <div class="subcard">
+            <span class="tag">本场弹幕</span>
+            <h3>当前地图与禁选顺序</h3>
+            <span class="empty">样本不足</span>
+            <p>本窗口没有能把地图、地图顺序或选图/禁图归属唯一绑定到 G2 × THE ONE 的有效弹幕。</p>
+            <p class="micro">“遗迹”“迷城”“沙二”“叉车”等讨论均可在相邻语境中明确归到 LVG–Eternal Fire，故整条排除。当前第 2 小局地图：<strong>弹幕口径·待官方</strong>。</p>
+          </div>
+          <div class="subcard">
+            <span class="tag">本场弹幕</span>
+            <h3>阵容与地图对应</h3>
+            <span class="empty">样本不足</span>
+            <p>本窗口没有可归属本小局的选手×地图、攻防方或角色配置弹幕；不以队伍名册或旁场讨论反推当前图。</p>
+            <p class="micro">选手归属若使用系统名单，只用于赛事实体识别，不构成当前地图阵容或 BP 确认。</p>
+          </div>
+          <div class="subcard">
+            <span class="tag">本场弹幕</span>
+            <h3>BP 后战绩情报</h3>
+            <span class="empty">无战绩情报提及</span>
+            <p>未见 G2 或 THE ONE 的队伍×地图强图、历史胜率、零封记录或地图熟练度战绩。</p>
+            <p class="micro">历史画像未用于替代本场证据，本节点不生成“强图必赢”判断。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">G2</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:100%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">100%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">THE ONE</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:0%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">0%</span></div><div class="note">显式胜负弹幕仅 2 条（样本较少，< 阈值 3），按实际比例展示，随弹幕更新。</div><div class="note" data-sit-ts="1795943318" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 17:08:38（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">G2</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">HeavyGod</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MATYS</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">4.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">huNter-</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NertZ</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">r1nkle</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">1win</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">BELCHONOKK</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ArtFr0st</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">nafany</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">fame</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ax1Le</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 炼狱小镇</div><div class="note" data-rat-ts="1795943318" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 17:08:38（北京时间）</div><!-- SITUATION:RATINGS:END --></div><script>
+(function () {
+  if (window.__sitPoll) return;
+  window.__sitPoll = true;
+  function tsOf(el) {
+    if (!el) return null;
+    var w = el.querySelector("[data-sit-ts]");
+    var r = el.querySelector("[data-rat-ts]");
+    var tw = w ? (+w.getAttribute("data-sit-ts") || 0) : 0;
+    var tr = r ? (+r.getAttribute("data-rat-ts") || 0) : 0;
+    var t = Math.max(tw, tr);
+    return t > 0 ? t : null;
+  }
+  function swap() {
+    fetch(window.location.href.split("#")[0], { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var fresh = doc.getElementById("situation-card");
+        var cur = document.getElementById("situation-card");
+        if (!fresh || !cur) return;
+        var tNew = tsOf(fresh), tCur = tsOf(cur);
+        // 单调守卫：当前已有时间戳时，新卡缺失或更旧则跳过（防 CDN 多节点回跳）
+        if (tCur != null && (tNew == null || tNew <= tCur)) return;
+        cur.outerHTML = fresh.outerHTML;
+      })
+      .catch(function () {});
+  }
+  setInterval(swap, 60000);
+})();
+</script>
+    <section class="card" aria-labelledby="direction-heading">
+      <div class="card-head">
+        <h2 id="direction-heading"><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+      </div>
+      <div class="card-body">
+        <div class="direction-strip">
+          <strong>一句话方向：G2 仅有图间弱正向情绪，本小局没有可执行方向。</strong>
+          <span class="badge warn">样本不足 · 非终局</span>
+        </div>
+        <div class="board-grid">
+          <article class="board positive">
+            <span class="tag">本场弹幕</span>
+            <span class="tag neutral">模型二次判定</span>
+            <div class="board-title">正锚点 · 弱偏 G2</div>
+            <dl class="facts">
+              <dt>对象</dt><dd>G2</dd>
+              <dt>依据</dt><dd>16:55（北京）出现“G2 3-0了”“G2 虐菜还是稳”“G2王朝了”等正向表达。</dd>
+              <dt>时间</dt><dd>16:55:02–16:55:52（北京）</dd>
+              <dt>验证</dt><dd>待定；发生在上图结束/图间，不能绑定第 2 小局赛果。</dd>
+            </dl>
+            <p class="micro">置信：单源待验证。可沉淀为“系列层看好 G2”的弱信号，不升级为本图正锚。</p>
+          </article>
+          <article class="board negative">
+            <span class="tag warn">本场弹幕</span>
+            <div class="board-title">负锚点 · 今日无锚点</div>
+            <p>THE ONE 直接提及为 0；本窗口也没有可明确绑定 G2 当前小局的失误、地图或执行批评。</p>
+            <p class="micro">旁场对 LVG 的“菜、解散、不会地图”等负评不映射到 G2 或 THE ONE，验证状态：待定。</p>
+          </article>
+          <article class="board consensus">
+            <span class="tag">本场弹幕</span>
+            <span class="tag neutral">叙事主线</span>
+            <div class="board-title">群体共识 · 弱偏 G2，但共识不足</div>
+            <p>2,052 条中 G2 直接提及 14 条、11 名用户；约 7 条为正向表达、7 条仅为观赛/切台请求，THE ONE 为 0 条。</p>
+            <p><strong>分歧：</strong>规则层全窗叙事为主线负面（正 123 / 负 155，净 −32），但主要来自 LVG–Eternal Fire；局部 G2 实体情绪弱正。两者不能合并成本小局共识。</p>
+            <div class="timeline" aria-label="规则层叙事时间线">
+              <div class="timeitem"><b>16:47–16:52</b>1,077 条<br>正 59 / 负 84<br>净 −25 · 负面</div>
+              <div class="timeitem"><b>16:53–16:58</b>534 条<br>正 38 / 负 40<br>净 −2 · 负面</div>
+              <div class="timeitem"><b>16:59–17:05</b>441 条<br>正 26 / 负 31<br>净 −5 · 负面</div>
+            </div>
+            <p class="micro">规则层无转折点；全窗叙事只作数据质量背景，不作为 G2 本图群体共识。</p>
+          </article>
+          <article class="board gray">
+            <span class="tag warn">本场弹幕</span>
+            <div class="board-title">灰信号条件预测 · 今日无灰信号</div>
+            <p><strong>条件方向：无。</strong>没有观众质疑可明确指向 G2、THE ONE 或其队员，也没有形成两房共振或与本场盘口价格重合。</p>
+            <p class="micro">规则层灰信号“对面送分……lvg才能接住”仅指向 LVG 旁场，16:53:46–16:53:50（北京）同房重复，不进入本场条件预测。</p>
+          </article>
+        </div>
+        <details>
+          <summary>neutral_salvage 二次判定明细（只保留有实体对象的候选）</summary>
+          <div class="details-body">
+            <table>
+              <thead>
+                <tr><th>候选（北京时间）</th><th>模型二次判定</th><th>处理</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>“马西西看看G2的17 18回合” ×4<br>16:56–16:57</td><td>真实观赛关注，但未表达胜负情绪；发生在图间且未绑定第 2 小局。</td><td>不纳入方向票</td></tr>
+                <tr><td>“看g2” ×2<br>16:54–16:55</td><td>切台/观赛请求，无对比赛表现的判断。</td><td>不纳入方向票</td></tr>
+                <tr><td>“G2王朝了” ×2<br>16:55</td><td>真实正向玩梗，对象明确为 G2；语境位于上图结束/图间。</td><td>仅保留为系列层弱正锚</td></tr>
+                <tr><td>“g2赢了”<br>16:47:47</td><td>结果式正向表达，但时点紧邻 G1 结束，可能指第一图或系列。</td><td>不绑定本小局</td></tr>
+                <tr><td>“G2 3-0了”<br>16:55:02</td><td>真实系列层正向预测，无第二小局依据。</td><td>不纳入本图共识</td></tr>
+                <tr><td>“看g2得了”<br>16:55:16</td><td>对旁场观感不佳并建议切台，无 G2 比赛依据。</td><td>不纳入方向票</td></tr>
+                <tr><td>“mo，g2 那边12:5那枪好快”<br>16:56:19</td><td>真实正向表现评价，但无法唯一确认“12:5”属于第 2 小局还是第一图末段。</td><td>待验证，不写入进度</td></tr>
+              </tbody>
+            </table>
+            <p class="micro">其余候选明确指向 LVG、Eternal Fire、Spirit、The MongolZ、Liquid、FaZe、MOUZ、donk 或主播互动；纯聊天、重复表情及无情绪候选均不硬套为 G2 情绪。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="gray-heading">
+      <div class="card-head">
+        <h2 id="gray-heading"><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      </div>
+      <div class="card-body">
+        <div class="none-box">
+          <strong>今日无灰信号</strong>
+          <span>没有一条观众质疑可明确指向 G2、THE ONE 或其队员；无本场风险方向，也无灰信号兑现条件。</span>
+        </div>
+        <details open>
+          <summary>排除候选与风险处理</summary>
+          <div class="details-body">
+            <table>
+              <thead>
+                <tr><th>时间（北京）</th><th>候选与对象</th><th>风险等级</th><th>纪律与处理</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>16:53:46 / 16:53:50</td>
+                  <td>“拿几分取决于对面的任务，对面送分都不开枪乱跳lvg才能接住”<br>指向 LVG 旁场</td>
+                  <td>低 · 对象错场</td>
+                  <td>观众质疑，非结论；同一用户同房短时重复 2 次，不构成 G2–THE ONE 风险信号。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="micro" style="margin-top:12px">盘口对照：本窗口 odds_discussion 为 0；无本场灰信号与盘口价格重合，不能推导交易方向。</p>
+        <div class="discipline">
+          灰信号只作风险标注，不能证明假赛、剧本、卡盘或故意失误。赛果、比分与后续盘口须由 Polymarket 结算、官方数据及可归属本场的多路弹幕交叉验证；本页不提供交易方向。
+        </div>
+      </div>
+    </section>
+    <footer>
+      G2｜局中（MID-GAME）只读快照 · 数据截至 17:05（北京；UTC 09:05）<br>
+      本页坚持本场弹幕优先、对象错场排除、无样本不硬造；第 2 小局结果与进度待官方及本场多源数据确认。
+    </footer>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
