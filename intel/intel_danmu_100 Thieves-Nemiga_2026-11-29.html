@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>100 Thieves vs Nemiga · 整场弹幕情报</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5ea;
+      --accent: #0071e3;
+      --accent-soft: #eaf4ff;
+      --risk: #b42318;
+      --risk-soft: #fff1f0;
+      --warn-soft: #fff8e6;
+      --ok-soft: #edf8f1;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, .055);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 44px;
+    }
+    .card,
+    .hero {
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, .035);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      overflow: hidden;
+      padding: 30px;
+      margin-bottom: 16px;
+      background:
+        radial-gradient(circle at 90% 4%, rgba(0, 113, 227, .12), transparent 32%),
+        var(--card);
+    }
+    .eyebrow,
+    .badges,
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge,
+    .tag,
+    .metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.25;
+      padding: 5px 9px;
+      background: #f0f0f2;
+      color: #3a3a3c;
+      white-space: nowrap;
+    }
+    .badge.accent,
+    .tag.src {
+      background: var(--accent-soft);
+      color: #005bb5;
+    }
+    .badge.risk,
+    .tag.risk {
+      background: var(--risk-soft);
+      color: var(--risk);
+    }
+    .badge.pending,
+    .tag.pending {
+      background: var(--warn-soft);
+      color: #7a4b00;
+    }
+    .tag.model {
+      background: #f3eefe;
+      color: #6941c6;
+    }
+    .tag.ok {
+      background: var(--ok-soft);
+      color: #177245;
+    }
+    h1 {
+      margin: 13px 0 7px;
+      font-size: clamp(30px, 5vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    .status {
+      margin-top: 22px;
+      padding: 17px 18px;
+      border-radius: 14px;
+      background: #f8f9fb;
+      border: 1px solid var(--line);
+    }
+    .status strong {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .status p {
+      margin: 0;
+      color: #424245;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .meta {
+      min-width: 0;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: #fafafa;
+      border: 1px solid #eeeeF1;
+    }
+    .meta span {
+      display: block;
+      color: var(--sub);
+      font-size: 11px;
+    }
+    .meta b {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .coverage,
+    .source-note,
+    .empty-note {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      font-size: 13px;
+      background: #f8f9fb;
+      border: 1px solid var(--line);
+      color: #4a4a4f;
+    }
+    .coverage b,
+    .source-note b { color: var(--ink); }
+    .card {
+      padding: 26px 28px;
+      margin-top: 16px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 13px;
+      font-size: clamp(21px, 3vw, 27px);
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+    .no {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    .lead {
+      color: #4a4a4f;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 13px;
+    }
+    th,
+    td {
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: #fafafa;
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--ink); }
+    .direction-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .panel {
+      padding: 17px;
+      border-radius: 15px;
+      background: #fbfbfc;
+      border: 1px solid var(--line);
+    }
+    .panel.positive { background: linear-gradient(180deg, #f7fbff, #fff); }
+    .panel.negative { background: linear-gradient(180deg, #fffafa, #fff); }
+    .panel.consensus { background: linear-gradient(180deg, #f9f9fb, #fff); }
+    .panel.conditional { background: linear-gradient(180deg, #fffaf2, #fff); }
+    .panel-label {
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .panel-heading {
+      display: block;
+      margin: 3px 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    .panel p { color: #46464b; }
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 11px 0;
+    }
+    .metric { border-radius: 9px; color: #3a3a3c; }
+    .metric b { color: var(--ink); }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .slice {
+      padding: 10px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: #55555a;
+      font-size: 12px;
+    }
+    .slice b {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .neutral-table {
+      min-width: 690px;
+    }
+    .risk-grid {
+      display: grid;
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .risk-row {
+      padding: 16px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .risk-row.medium {
+      border-color: #f0c8c4;
+      background: #fffafa;
+    }
+    .risk-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .risk-head strong { font-size: 15px; }
+    .risk-level { flex: 0 0 auto; }
+    .system-block {
+      padding: 16px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: #fbfbfc;
+    }
+    .sys-score {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 13px;
+      font-size: 14px;
+    }
+    .sys-score b {
+      font-size: 24px;
+      letter-spacing: -.03em;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) 52px;
+      gap: 10px;
+      align-items: center;
+      margin: 7px 0;
+      font-size: 13px;
+    }
+    .bar {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #ececf0;
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+    .bar-row:last-of-type .bar span { background: #7a7a80; }
+    .bar-row strong { text-align: right; font-size: 13px; }
+    .ratings {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .rating-team {
+      padding: 13px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .rating-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 13px;
+    }
+    .rating-line:last-child { border-bottom: 0; }
+    .rating-line span:last-child { color: var(--sub); white-space: nowrap; }
+    .footer {
+      margin: 22px 0 0;
+      padding: 0 4px;
+      color: var(--sub);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 800px) {
+      .wrap { width: min(100% - 18px, 720px); padding-top: 10px; }
+      .hero, .card { padding: 20px 17px; border-radius: 15px; }
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .direction-grid, .ratings { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">100 Thieves-Nemiga 2026-11-29</b></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">
+      <span class="badge accent">FINAL · 系列复盘 · SERIES-REVIEW</span>
+      <span class="badge pending">BO1 · 结果待官方核对</span>
+      <span class="badge">PGL Major Singapore Stage 2 · CS2</span>
+    </div>
+    <h1>100 Thieves vs Nemiga</h1>
+    <p class="subtitle">
+      2026-11-29 · 整场弹幕情报页 ·
+      slug <strong>cs2-100t-nemi1-2026-11-29</strong>
+    </p>
+    <div class="status">
+      <strong>弹幕多信号指向 Nemiga 完成翻盘；系统计分候选为 0–1，官方结果待核对</strong>
+      <p>
+        走势主线是 100T 早段领先并获得“王朝”式看好，随后中段失误与情绪反转，
+        末段集中出现“11–5 被翻”“NMG 拿下”等记录。末段弹幕还同时出现 11–13、
+        13–11 与 13–8 的冲突口径，故本页不把最终分差写成官方结论。
+        <span class="tag src">本场弹幕</span>
+        <span class="tag">系统计分</span>
+        <span class="tag pending">官方待核</span>
+      </p>
+    </div>
+    <div class="meta-grid">
+      <div class="meta">
+        <span>数据窗口（北京时间）</span>
+        <b>2026-11-29 14:00–14:59</b>
+        <span>规则层原窗口 06:00–06:59 UTC</span>
+      </div>
+      <div class="meta">
+        <span>弹幕采集截止（北京时间）</span>
+        <b>2026-11-29 14:59</b>
+        <span>切片末条 14:59:12</span>
+      </div>
+      <div class="meta">
+        <span>有效切片样本</span>
+        <b>8,577 条 · 2,548 人</b>
+        <span>145.0 条/分钟 · sample_status=ready</span>
+      </div>
+      <div class="meta">
+        <span>可用本场主源</span>
+        <b>CSBOY 官方房 · 6,673 条</b>
+        <span>2,111 人 · 本场核心证据源</span>
+      </div>
+    </div>
+    <div class="coverage">
+      <b>来源完整性：</b>
+      实际切片有两路虎牙数据；<strong>CSBOY-Mo 房 1,904 条</strong>多次讨论隔壁 NIP–MIBR，
+      不能用于本场队伍共识，本页已剔除。另缺 BLAST 官方或第二独立平台源，
+      因此本场方向与灰信号均为
+      <span class="tag src">本场弹幕</span>
+      <span class="tag pending">单主源待验证</span>，
+      不宣称跨平台多源共振。规则层 <code>teams/players</code> 聚合字段含大量旁场话题，
+      本页不采用其对象归属；方向只取本场切片复核结果。
+    </div>
+  </header>
+  <section class="card" id="bp-anchors">
+    <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+    <p class="lead">
+      本段只记录本场弹幕中的地图、选边与队伍×地图评价。地图名和强弱判断均不是官方 Veto 事实；
+      不把观众讨论写成实际选图。
+    </p>
+    <div class="table-wrap">
+      <table aria-label="BP 锚点与地图禁选情报">
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>弹幕口径与时间</th>
+            <th>来源、样本与验证</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>本场地图语境</strong></td>
+            <td>
+              14:00–14:58 反复出现“核子 / Nuke / 外场 / 铁板”等上下文，
+              且 14:58 有“再次证明核子是张绝对 CT 图”。
+              可支持本局处在 <strong>Nuke（核子危机）语境</strong>，
+              但完整禁选链、官方地图标题与官方选边画面仍缺失。
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag pending">弹幕口径·待官方</span><br>
+              官方房地图相关词多次出现；不是官方 Veto 回执。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>开局阵营</strong></td>
+            <td>
+              14:04:52 出现“为什么 100T 选图 100T CT 开？”，
+              14:05:17 出现“NMG 自己选 T 开啊？”。
+              据此仅记录为 <strong>100T CT 开、Nemiga T 开</strong>。
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag pending">选边归属待官方</span><br>
+              时间：14:04–14:05（北京）；同一主源，无第二平台佐证。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>地图禁选 / Veto</strong></td>
+            <td>
+              14:30:10 出现“这 100T 怎么把沙二 ban 了”，说明 Dust2 禁选是观众关注点；
+              但没有完整 Ban/Pick 顺序，不能确认哪一方主动禁图或放图。
+              <strong>完整 Veto：样本不足。</strong>
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag pending">官方地图/禁选待注入</span><br>
+              不把“为什么 Ban”或“怎么选”改写成实际选图。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>100T × 地图评价</strong></td>
+            <td>
+              早段出现“100T 除了沙二其他图真的很烂”“100T 不会 Nuke”，
+              14:08:09 又有人判断“选核子就是针对 Nemiga 战术一般”。
+              这些是观众强弱图判断，且有相互冲突的方向。
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag model">模型二次判定</span>
+              <span class="tag pending">队伍×地图待核验</span><br>
+              时间：14:00–14:08（北京）；无日期、对手与胜率数字。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Nemiga × 地图评价</strong></td>
+            <td>
+              中早段集中出现“NMG 只有简单图”“年轻队伍打什么核子，纯送”等负评；
+              末段则转为“NMG 能赢小蜜蜂”“这也能翻”等反向评价。
+              只能说明地图能力口碑随走势反转，不是历史战绩。
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag model">模型二次判定</span>
+              <span class="tag pending">方向被走势修正</span><br>
+              时间：14:07–14:56（北京）。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>BP 后战绩情报</strong></td>
+            <td>
+              <strong>无战绩情报提及</strong>（指可核验的队伍×地图历史比分或胜率）。
+              “Nemiga 打过黑豹 13:2”“赢过 Vitality/FUT”等是零散对手战绩口径，
+              未给出地图、日期或当前阵容条件，不能升级为 Nuke 强图锚点。
+            </td>
+            <td>
+              <span class="tag src">本场弹幕</span>
+              <span class="tag pending">不可核验战绩·不纳入锚点</span><br>
+              时间：14:09–14:40（北京）。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="source-note">
+      <b>BP 结论：</b>本场处于 Nuke 语境，弹幕口径为 100T CT 开、Nemiga T 开；
+      完整 Veto、官方选边与实际放图归属均待官方。
+      <span class="tag src">本场弹幕</span>
+      <span class="tag pending">弹幕口径·待官方</span>
+    </div>
+  </section>
+  <section class="card" id="situation-card">
+    <h2><span class="no">2</span>比赛局势</h2>
+    <!-- SYSTEM_INJECTED_SITUATION:BEGIN -->
+    <div class="system-block" aria-label="规则层系统注入的比赛局势">
+      <div class="sys-score">
+        <span>系统计分候选</span>
+        <b>100 Thieves 0 : 1 Nemiga</b>
+        <span class="tag">系统注入</span>
+        <span class="tag pending">官方待核</span>
+      </div>
+      <h3>两队胜率（观众口径·非结论）</h3>
+      <div class="bar-row">
+        <span>100 Thieves</span>
+        <div class="bar"><span style="width:30%"></span></div>
+        <strong>30%</strong>
+      </div>
+      <div class="bar-row">
+        <span>Nemiga</span>
+        <div class="bar"><span style="width:70%"></span></div>
+        <strong>70%</strong>
+      </div>
+      <p class="lead">
+        系统说明：近 5 分钟胜负弹幕样本不足，暂按两队选手评分均分对比展示，
+        更新时间 15:00（北京）。
+      </p>
+      <h3>队员评分（虎扑·系统注入）</h3>
+      <div class="ratings">
+        <div class="rating-team">
+          <div class="rating-line"><strong>100 Thieves</strong><span>评分 · 评价数</span></div>
+          <div class="rating-line"><span>device</span><span>9.7 · 129 人</span></div>
+          <div class="rating-line"><span>rain</span><span>5.6 · 24 人</span></div>
+          <div class="rating-line"><span>poiii</span><span>4.0 · 13 人</span></div>
+          <div class="rating-line"><span>Gizmy</span><span>3.2 · 17 人</span></div>
+          <div class="rating-line"><span>sirah</span><span>2.7 · 34 人</span></div>
+        </div>
+        <div class="rating-team">
+          <div class="rating-line"><strong>Nemiga</strong><span>评分 · 评价数</span></div>
+          <div class="rating-line"><span>KaiR0N-</span><span>6.0 · 8 人</span></div>
+          <div class="rating-line"><span>khaN</span><span>6.0 · 6 人</span></div>
+          <div class="rating-line"><span>robo</span><span>5.6 · 9 人</span></div>
+          <div class="rating-line"><span>syph0</span><span>5.4 · 7 人</span></div>
+          <div class="rating-line"><span>Xant3r</span><span>5.1 · 7 人</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- SYSTEM_INJECTED_SITUATION:END -->
+  </section>
+  <section class="card" id="direction-board">
+    <h2><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+    <div class="panel consensus">
+      <span class="panel-label">规则层叙事主线</span>
+      <span class="panel-heading">
+        早段看好 100T → 中段转向失误质疑 → 末段 Nemiga 翻盘叙事占上风
+      </span>
+      <p>
+        <span class="tag src">本场弹幕</span>
+        <span class="tag">规则层 narrative</span>
+        全窗情绪样本为正 347 / 负 361、净 −14，最终标签“负面”。
+        五段窗口净值为 +25、−17、−17、+29、−34：
+        早段有 100T 高光，中段连续回落，14:35 附近短暂回正，
+        14:47–14:56 又转为 100T 崩盘与 Nemiga 翻盘的混杂高密度情绪。
+      </p>
+      <p>
+        14:52 出现 496 条正向爆点，随后 14:56 出现 707 条、正 14 / 负 75 的负向爆点。
+        这不是稳定单边共识，而是“领先方崩盘”造成的快速叙事反转。
+        <span class="tag src">规则层 narrative</span>
+        <span class="tag pending">全房含旁场闲聊·置信中低</span>
+      </p>
+    </div>
+    <div class="direction-grid">
+      <article class="panel positive">
+        <span class="panel-label">正锚点 · 看好谁赢 / 1</span>
+        <span class="panel-heading">100T · 早段领先与 device 高光带来强正向预期</span>
+        <p>
+          14:00:21 有“看好 100T 拿下”；14:05–14:09 多次出现“100T 王朝了”；
+          14:14 前后 device（阿汤）高光集中触发“人类极限 / 老霸道了 / 汤站起来了”。
+          依据是本场即时表现与情绪，不是可核验历史战绩。
+        </p>
+        <div class="metrics">
+          <span class="metric">对象 <b>100T / device</b></span>
+          <span class="metric">时间 <b>14:00–14:19</b></span>
+          <span class="metric">验证 <b>走势未应验</b></span>
+        </div>
+        <p>
+          100T 之后丢失领先并进入“GG / 烂尾”叙事，早段正锚在走势层面未应验；
+          官方结果仍待核对。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag pending">单主源·官方待核</span>
+        </p>
+      </article>
+      <article class="panel positive">
+        <span class="panel-label">正锚点 · 看好谁赢 / 2</span>
+        <span class="panel-heading">Nemiga · 末段翻盘与韧性叙事转为胜方候选</span>
+        <p>
+          14:48–14:59 连续出现“翻了”“NMG 真牛逼”“这被 NMG 翻了”
+          “看的出来 NEMIGA 比 100T 厉害一点”；
+          14:55 的“内蒙古 666 / 内蒙古真厉害”在前后“NMG=内蒙古”语境下，
+          形成低权重正向附和。
+        </p>
+        <div class="metrics">
+          <span class="metric">对象 <b>Nemiga</b></span>
+          <span class="metric">时间 <b>14:48–14:59</b></span>
+          <span class="metric">验证 <b>走势应验·官方待核</b></span>
+        </div>
+        <p>
+          系统计分候选与末段翻盘方向同向，但仍缺官方比分板；不据此确认分差。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag">系统计分</span>
+          <span class="tag model">模型二次判定：666=夸赞</span>
+          <span class="tag pending">官方待核</span>
+        </p>
+      </article>
+      <article class="panel negative">
+        <span class="panel-label">负锚点 · 看衰谁输 / 1</span>
+        <span class="panel-heading">Nemiga · 早段“枪软、不会图、送”的集中看衰</span>
+        <p>
+          14:06–14:22 出现“内米噶 1–3 回家了”“今天这 NMG 不对劲，枪这么软”
+          “NMG 本质 LVG，都是垃圾”“这种年轻队伍打什么核子，纯送”。
+          这是对早段执行与地图表现的负评，并非历史战绩。
+        </p>
+        <div class="metrics">
+          <span class="metric">对象 <b>Nemiga</b></span>
+          <span class="metric">时间 <b>14:06–14:22</b></span>
+          <span class="metric">验证 <b>未应验·后续完成翻盘</b></span>
+        </div>
+        <p>
+          后续画面转为 Nemiga 追分成功，该负锚只证明早段情绪误判，不能反过来当作实力事实。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag model">模型二次判定</span>
+          <span class="tag pending">情绪锚·非战绩</span>
+        </p>
+      </article>
+      <article class="panel negative">
+        <span class="panel-label">负锚点 · 看衰谁输 / 2</span>
+        <span class="panel-heading">100T · 中后段“没分、送、烂尾”集中扩张</span>
+        <p>
+          14:24–14:31 连续出现“100T 没分了”“100T 要输”“大好优势全送完了”；
+          14:52–14:56 又集中出现“100T 不配赢”“熟悉的烂尾”“GG”。
+          批评重点是 sirah、poiii、Gizmy 与年轻队员的残局和防守失误。
+        </p>
+        <div class="metrics">
+          <span class="metric">对象 <b>100T</b></span>
+          <span class="metric">时间 <b>14:24–14:56</b></span>
+          <span class="metric">验证 <b>走势应验·官方待核</b></span>
+        </div>
+        <p>
+          该负锚与末段翻盘方向一致，但含大量重复刷屏与辱骂，不能替代官方结果或战术结论。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag risk">高情绪·非官方结论</span>
+          <span class="tag pending">反复刷屏已降权</span>
+        </p>
+      </article>
+    </div>
+    <div class="panel consensus" style="margin-top:12px">
+      <span class="panel-label">群体共识 · 方向、分歧与样本量</span>
+      <span class="panel-heading">存在明显叙事转向，但“谁更强”的稳定共识不足</span>
+      <p>
+        可用主源 6,673 条中，明确绑定两队的弹幕 278 条：
+        100T 181 条、Nemiga 103 条（同条可同时命中两队）。
+        方向演变是：早段 100T 正向高、中段对 100T 失误的负评扩张、
+        末段 Nemiga 翻盘与 100T 崩盘叙事占优。
+      </p>
+      <p>
+        <strong>主要分歧：</strong>
+        一方认为“NMG 太菜 / 不该输”，另一方认为“100T 自毁领先 / NMG 枪硬”；
+        早段还有“NMG 刚赢过小蜜蜂，不是弱队”的反证。
+        规则层 <code>win_signal=null</code>，显式胜负表达重复度高，未达到稳定单边共识门槛。
+      </p>
+      <div class="metrics">
+        <span class="metric">切片 <b>8,577 条</b></span>
+        <span class="metric">主源本场提及 <b>278 条</b></span>
+        <span class="metric">主源活跃 <b>2,111 人</b></span>
+        <span class="metric">可用独立源 <b>1 路</b></span>
+        <span class="metric">共识 <b>转向明确·终态强弱不足</b></span>
+      </div>
+      <div class="timeline" aria-label="规则层情绪走势（北京时间）">
+        <span class="slice"><b>14:00</b>963 条<br>净 +25</span>
+        <span class="slice"><b>14:11</b>1,476 条<br>净 −17</span>
+        <span class="slice"><b>14:23</b>1,596 条<br>净 −17</span>
+        <span class="slice"><b>14:35</b>1,700 条<br>净 +29</span>
+        <span class="slice"><b>14:47</b>2,842 条<br>净 −34</span>
+      </div>
+      <span class="tag src">本场弹幕</span>
+      <span class="tag">规则层 narrative</span>
+      <span class="tag pending">全房口径·非胜负投票</span>
+    </div>
+    <h3 style="margin-top:20px">中性弹幕二次判定</h3>
+    <p class="lead">
+      对 <strong>neutral_salvage 40 组 / 103 次</strong>逐组复核：
+      纳入 4 组 / 7 次，剔除 36 组 / 96 次。
+      只有能绑定本场对象且存在真实情绪的内容才进入方向板；
+      纯聊天、表情、跨场队伍、选手转会与无法归属的玩梗均不硬套情绪。
+    </p>
+    <div class="table-wrap">
+      <table class="neutral-table" aria-label="中性弹幕二次判定">
+        <thead>
+          <tr>
+            <th>候选簇</th>
+            <th>北京时间和原句意译</th>
+            <th>模型二次判定</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Nemiga 负向</strong></td>
+            <td>14:09“虐了个小蜜蜂以为自己行了”（3 次）</td>
+            <td>
+              <span class="tag model">模型二次判定</span>
+              真实贬低，指向 Nemiga 过度自信；纳入早段负锚。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Nemiga 打法负评</strong></td>
+            <td>14:09“太野了，NmG 当自己是小号绿龙”（1 次）</td>
+            <td>
+              <span class="tag model">模型二次判定</span>
+              真实嘲讽其打法冒进；纳入第 3 段分歧，不升级为事实。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Nemiga 历史强度质疑</strong></td>
+            <td>14:36“我真怀疑上次怎么打过小蜜蜂的”（1 次）</td>
+            <td>
+              <span class="tag model">模型二次判定</span>
+              上下文指向 Nemiga 的既往对手战绩，存在真实怀疑情绪；
+              对象按上下文识别，保留待验证标签。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Nemiga 末段夸赞</strong></td>
+            <td>14:55“内蒙古 666”“内蒙古666”（共 2 次）</td>
+            <td>
+              <span class="tag model">模型二次判定：666=夸赞</span>
+              结合前后“NMG=内蒙古”与“内蒙古真厉害”，判为末段正向情绪；
+              因属昵称映射，低权重计入共识。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>其余 36 组</strong></td>
+            <td>
+              donk / 绿龙 / Niko / ZywOo / FaZe / NAVI / Vitality 等旁场话题，
+              以及问句、表情、设备、照片和不可归属玩梗
+            </td>
+            <td>
+              <span class="tag model">模型二次判定</span>
+              无本场对象或无可判定情绪，不纳入方向板。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel conditional" style="margin-top:12px">
+      <span class="panel-label">灰信号条件预测</span>
+      <span class="panel-heading">
+        若“100T 侧故意送 / 买输”质疑被独立证据兑现，条件方向指向 100T 负向
+      </span>
+      <p>
+        100T 的 sirah、poiii 与年轻队员在 14:24–14:56 被多次质疑“送、买、没脑子”，
+        且与领先崩盘时段重合。反之，早段把 Nemiga 选 T 开或失分称为“买了 / 不想赢”，
+        若兑现则本应指向 Nemiga 负向，但后续执行并未支撑该条件。
+      </p>
+      <p>
+        当前只有单主源弹幕，无 Polymarket 价格、成交量或成交时序异常佐证；
+        因此条件方向只能作为风险观察，不构成假赛、剧本或交易结论。
+        <span class="tag src">本场弹幕</span>
+        <span class="tag risk">观众质疑·非结论</span>
+        <span class="tag pending">推测·待验证</span>
+      </p>
+    </div>
+  </section>
+  <section class="card" id="gray-signals">
+    <h2><span class="no">4</span>灰信号汇总（风险 · 观众质疑非结论）</h2>
+    <p class="lead">
+      规则层 <code>gray_signals</code> 关键词命中 47 条，不等同 47 条定向风险。
+      去除旁场 MO 房、纯辱骂式“送”与对象不明命中后，可落回本场走势的质疑归为三组。
+      总体风险：<strong>中低</strong>，来源集中且缺盘口价格对照。
+    </p>
+    <div class="risk-grid">
+      <article class="risk-row">
+        <div class="risk-head">
+          <strong>14:07–14:21 · 早期把 Nemiga 落后解释为“买 / 不想赢 / 乱送”</strong>
+          <span class="tag pending risk-level">风险等级：低</span>
+        </div>
+        <p>
+          <strong>观众质疑，非结论。</strong>
+          指向对象：Nemiga（14:07“泥马噶”明确；其余按当时落后侧上下文识别）。
+          14:07“一看就是买了”“这是买了？泥马嘎”、14:10“故意输的”，
+          以及 14:21“这确定不是买了，一直送”集中在 Nemiga T 开连续失分阶段。
+        </p>
+        <p>
+          后续 Nemiga 追分并进入翻盘叙事，该质疑没有得到持续走势支持；
+          只保留风险留痕，不升级为故意输或假赛判断。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag risk">观众质疑·非结论</span>
+          <span class="tag pending">单源·后续反证</span>
+        </p>
+      </article>
+      <article class="risk-row medium">
+        <div class="risk-head">
+          <strong>14:24–14:56 · 100T 领先崩盘时集中质疑 sirah / poiii / 年轻队员“送、买”</strong>
+          <span class="tag pending risk-level">风险等级：中</span>
+        </div>
+        <p>
+          <strong>观众质疑，非结论。</strong>
+          指向对象：100T 侧 sirah、poiii、Gizmy 与“年轻队员 / 小鼠”等上下文角色；
+          具体选手归属仍以官方名单为准。
+          代表记录包括 14:25“这几天 100T 一到 7 分这个 sirah 就开始送”、
+          14:48“故意的 poiii 估计买了”、14:52“明送 3 打 2 不守包”、
+          14:55“100T 同样的剧本几次了”。
+        </p>
+        <p>
+          该组时间集中、多人重复且与 100T 优势被翻的走势重合，所以风险等级高于早期孤立质疑；
+          但没有第二独立源、官方复核或盘口异常链，不能写成实锤。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag risk">观众质疑·非结论</span>
+          <span class="tag pending">单房集中·缺盘口对照</span>
+        </p>
+      </article>
+      <article class="risk-row">
+        <div class="risk-head">
+          <strong>14:44 · 将比赛整体描述为“故意放分或加时”</strong>
+          <span class="tag pending risk-level">风险等级：低</span>
+        </div>
+        <p>
+          <strong>观众质疑，非结论。</strong>
+          指向对象：比赛整体节奏，未唯一指向球队或选手。
+          14:44 连续出现“这比赛真的就是故意放打分或者加时，天天都是这样”，
+          属于剧本式玩梗与情绪化归因。
+        </p>
+        <p>
+          没有回合级证据、跨源共振或价格数据，不能由该表达推断赛事方、队伍或选手存在违规行为。
+          <span class="tag src">本场弹幕</span>
+          <span class="tag risk">观众质疑·非结论</span>
+          <span class="tag pending">对象不明·风险留痕</span>
+        </p>
+      </article>
+    </div>
+    <div class="source-note">
+      <b>盘口对照与证据边界：</b>
+      系统计分候选指向 Nemiga，且末段 100T 崩盘与“买输 / 故意送”质疑时段重合；
+      但当前页面没有价格、成交量、报价自洽或成交时序异常数据，无法验证灰信号兑现。
+      灰信号仅用于风险标注、赛事完整性观察与赛后复核，不作假赛、剧本、卡盘或实盘结论。
+      <span class="tag src">本场弹幕</span>
+      <span class="tag">系统计分</span>
+      <span class="tag risk">观众质疑·非结论</span>
+      <span class="tag pending">盘口异常链缺失</span>
+    </div>
+  </section>
+  <footer class="footer">
+    100 Thieves vs Nemiga · BO1 · 整场弹幕情报页 ·
+    弹幕采集截止 2026-11-29 14:59（北京；06:59 UTC）<br>
+    所有展示时间均为北京时间；官方结果与最终分差仍待核对。
+    CS2 弹幕情报库 · slug cs2-100t-nemi1-2026-11-29
+  </footer>
+</main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
