@@ -1,48 +1,608 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="danmu-access" content="DANMU_PRO_LOCK_V1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>NIP vs NAVI · G1 局中弹幕情报快照 · 2026-11-30</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--blue:#0071e3;--green:#1e8e3e}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
-nav{position:sticky;top:0;z-index:10;background:rgba(245,245,247,.88);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.07);overflow-x:auto}
-nav .inner{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-nav a{color:#515154;text-decoration:none;font-size:13px;font-weight:500;padding:7px 10px;border-radius:999px}nav a:first-child{margin-right:auto;color:var(--ink);font-size:14px;font-weight:800}
-.crumb{max-width:780px;margin:18px auto 0;padding:0 20px;color:var(--muted);font-size:12px}.crumb a{color:var(--muted);text-decoration:none}
-main{max-width:780px;margin:0 auto;padding:34px 20px 70px}.eyebrow{color:var(--blue);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:clamp(28px,7vw,44px);line-height:1.12;letter-spacing:-.035em;margin:10px 0 12px}.lead{color:var(--muted);font-size:15px;margin:0 0 24px;max-width:620px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,6vw,34px);box-shadow:0 18px 60px rgba(0,0,0,.055)}.lock{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0071e3,#5ac8fa);display:grid;place-items:center;color:#fff;font-size:21px;margin-bottom:18px}
-h2{font-size:21px;letter-spacing:-.02em;margin:0 0 8px}.card p{color:var(--muted);font-size:14px;margin:0 0 18px}
-.actions{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;justify-content:center;align-items:center;border-radius:13px;padding:12px 18px;text-decoration:none;font-size:14px;font-weight:650}.primary{background:var(--blue);color:#fff}.secondary{background:#f2f2f7;color:var(--ink)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}.fact{background:#f8f8fa;border-radius:14px;padding:13px}.fact b{display:block;font-size:13px}.fact span{color:var(--muted);font-size:11.5px}
-.notice{margin-top:18px;padding:13px 14px;border-radius:14px;background:#fff8eb;border:1px solid #f5d9a6;color:#76521a;font-size:12.5px}
-footer{max-width:780px;margin:0 auto;padding:0 20px 34px;color:#8e8e93;font-size:11.5px}@media(max-width:560px){.facts{grid-template-columns:1fr}.actions .btn{width:100%}}
+  :root{
+    --bg:#f5f5f7;
+    --card:#fff;
+    --ink:#1d1d1f;
+    --muted:#6e6e73;
+    --line:#d2d2d7;
+    --soft:#f0f0f2;
+    --accent:#0071e3;
+    --accent-soft:#e8f2ff;
+    --warn:#9a6700;
+    --warn-soft:#fff7e8;
+    --radius:20px;
+    --shadow:0 8px 28px rgba(0,0,0,.055);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg);scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% -10%,rgba(0,113,227,.08),transparent 34rem),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",
+      "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .page{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:30px 0 60px}
+  .warning{
+    margin:0 0 14px;
+    padding:13px 16px;
+    border:1px solid #f0b44c;
+    border-radius:13px;
+    background:var(--warn-soft);
+    color:#6b4b0f;
+    font-size:13px;
+  }
+  .warning b{color:#563a08}
+  .topline{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:14px;
+    color:var(--muted);
+    font-size:12.5px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink)}
+  .brand-mark{
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 5px rgba(0,113,227,.11);
+  }
+  .hero{
+    position:relative;
+    overflow:hidden;
+    padding:29px 31px 27px;
+    border:1px solid rgba(210,210,215,.7);
+    border-radius:28px;
+    background:var(--card);
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    top:-165px;
+    right:-120px;
+    width:300px;
+    height:300px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(0,113,227,.12),rgba(0,113,227,0) 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    color:var(--accent);
+    font-size:12px;
+    font-weight:760;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+  }
+  h1{
+    margin:7px 0 4px;
+    font-size:24px;
+    line-height:1.22;
+    font-weight:800;
+    letter-spacing:-.025em;
+  }
+  .subtitle{margin:0;color:var(--muted);font-size:18px;font-weight:560}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:30px;
+    padding:4px 11px;
+    border-radius:999px;
+    background:var(--soft);
+    color:#3a3a3c;
+    font-size:12px;
+    font-weight:680;
+  }
+  .chip.accent{background:var(--accent-soft);color:#0058b0}
+  .chip.dot::before{
+    content:"";
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:currentColor;
+  }
+  .state{
+    margin-top:20px;
+    padding:15px 17px;
+    border:1px solid rgba(0,113,227,.2);
+    border-radius:15px;
+    background:linear-gradient(90deg,var(--accent-soft),#f8fbff);
+  }
+  .state strong{display:block;color:#004f9e;font-size:17px;letter-spacing:-.01em}
+  .state span{display:block;margin-top:3px;color:#3f5f7a;font-size:13px}
+  .meta{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:1px;
+    margin-top:18px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--line);
+  }
+  .meta-item{background:#fbfbfc;padding:12px 14px}
+  .meta-label{color:var(--muted);font-size:10.5px;letter-spacing:.04em;font-weight:690}
+  .meta-value{margin-top:3px;font-size:13px;line-height:1.45;font-weight:650}
+  .muted{color:var(--muted);font-weight:500}
+  .quality{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:8px;
+    align-items:start;
+    margin-top:13px;
+    color:var(--muted);
+    font-size:12.5px;
+  }
+  .quality b{color:var(--ink);white-space:nowrap}
+  main{display:grid;gap:16px;margin-top:17px}
+  .card{
+    padding:25px 27px 24px;
+    border:1px solid rgba(210,210,215,.72);
+    border-radius:var(--radius);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    scroll-margin-top:16px;
+  }
+  h2{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:0 0 18px;
+    font-size:clamp(20px,3vw,26px);
+    line-height:1.25;
+    letter-spacing:-.025em;
+  }
+  h2 .no{
+    display:inline-grid;
+    place-items:center;
+    flex:0 0 auto;
+    width:31px;
+    height:31px;
+    border-radius:10px;
+    background:var(--accent);
+    color:#fff;
+    font-size:14px;
+    font-weight:760;
+    letter-spacing:0;
+    box-shadow:0 4px 10px rgba(0,113,227,.22);
+  }
+  h3{margin:0 0 7px;font-size:15px;line-height:1.35;letter-spacing:-.012em}
+  p{margin:0 0 11px}
+  p:last-child{margin-bottom:0}
+  .lead{color:#3a3a3c}
+  .source{
+    display:inline-flex;
+    align-items:center;
+    min-height:22px;
+    padding:1px 7px;
+    border-radius:6px;
+    background:var(--soft);
+    color:#515154;
+    font-size:10.5px;
+    font-weight:680;
+    white-space:nowrap;
+    vertical-align:1px;
+  }
+  .source.core{background:var(--accent-soft);color:#0058b0}
+  .source.gap{background:#ececee;color:#55555a}
+  .notice{
+    margin:14px 0 0;
+    padding:13px 15px;
+    border-left:3px solid var(--accent);
+    border-radius:0 12px 12px 0;
+    background:#f8fbff;
+    font-size:13.5px;
+  }
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table{width:100%;min-width:700px;border-collapse:collapse;font-size:13.25px}
+  th,td{
+    padding:12px 13px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    vertical-align:top;
+  }
+  th{background:#fafafa;color:var(--muted);font-size:10.5px;letter-spacing:.045em;font-weight:740}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:690;white-space:nowrap}
+  .quote{margin:4px 0 0;color:#3a3a3c;font-size:12.75px}
+  .quote::before{content:"“";color:var(--accent)}
+  .quote::after{content:"”";color:var(--accent)}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .panel{
+    padding:16px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:#fbfbfc;
+  }
+  .panel.accent{
+    border-color:rgba(0,113,227,.24);
+    background:linear-gradient(145deg,#eef7ff,#fbfdff);
+  }
+  .panel.empty{background:#f7f7f8}
+  .panel .verdict{
+    margin:7px 0 5px;
+    font-size:19px;
+    line-height:1.3;
+    font-weight:760;
+    letter-spacing:-.025em;
+  }
+  .panel.empty .verdict{color:#55555a}
+  .panel p{font-size:12.9px;color:#515154}
+  .flow{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:1px;
+    margin:12px 0;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--line);
+  }
+  .flow-cell{background:#fff;padding:12px}
+  .flow-time{color:var(--muted);font-size:10.5px;font-weight:690}
+  .flow-value{margin-top:3px;font-size:14px;font-weight:730}
+  .flow-note{margin-top:2px;color:var(--muted);font-size:11.5px}
+  .system-slot{
+    min-height:84px;
+    display:grid;
+    place-items:center;
+    padding:18px;
+    border:1px dashed #bcbcc2;
+    border-radius:15px;
+    background:#fafafa;
+  }
+  .system-slot span{display:block;color:#515154;font-size:12px;font-weight:730;text-align:center}
+  .system-slot small{display:block;margin-top:3px;color:var(--muted);font-size:12px;text-align:center}
+  .gray{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:14px;
+    align-items:start;
+    padding:17px;
+    border:1px solid #edd49f;
+    border-radius:16px;
+    background:linear-gradient(145deg,#fff8e8,#fff);
+  }
+  .gray-mark{
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    background:#2c2c2e;
+    color:#fff;
+    font-size:18px;
+    font-weight:760;
+  }
+  .gray h3{margin-top:1px;font-size:18px}
+  .gray .risk{color:var(--warn);font-weight:700}
+  details.salvage{
+    margin-top:13px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fbfbfc;
+  }
+  details.salvage summary{
+    cursor:pointer;
+    padding:13px 15px;
+    font-size:13px;
+    font-weight:720;
+    list-style-position:inside;
+  }
+  details.salvage[open] summary{border-bottom:1px solid var(--line)}
+  .salvage-body{padding:8px 14px 14px}
+  .salvage-body p{color:#515154;font-size:12.5px}
+  .discipline{margin-top:13px;color:var(--muted);font-size:12px}
+  .footer{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:18px;
+    padding:0 4px;
+    color:var(--muted);
+    font-size:11.5px;
+  }
+  .footer span:last-child{text-align:right}
+  @media (max-width:820px){
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-2{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .page{width:min(100% - 24px,1080px);padding:18px 0 40px}
+    .topline{align-items:flex-start;flex-direction:column;gap:5px;margin-bottom:11px}
+    .hero{padding:23px 20px 21px;border-radius:22px}
+    .card{padding:21px 18px;border-radius:18px}
+    .subtitle{font-size:16px}
+    h2{align-items:flex-start;gap:10px;font-size:21px}
+    h2 .no{width:28px;height:28px;border-radius:9px}
+    .meta{grid-template-columns:1fr}
+    .quality{grid-template-columns:1fr;gap:3px}
+    .gray{grid-template-columns:1fr}
+    .footer{flex-direction:column;gap:4px}
+    .footer span:last-child{text-align:left}
+  }
+  @media print{
+    body{background:#fff}
+    .page{width:100%;padding:0}
+    .warning,.hero,.card{box-shadow:none;break-inside:avoid}
+    details.salvage{display:none}
+  }
 </style>
-</head>
-<body>
-<nav aria-label="弹幕情报库主导航"><div class="inner"><a href="../index.html">DI　弹幕情报库</a><a href="today.html">今日情报</a><a href="history.html">历史情报库</a><a href="analytics.html">访问统计</a><a href="../subscribe.html">订阅与会员</a></div></nav>
-<div class="crumb"><a href="../index.html">首页</a> › <a href="history.html">历史情报库</a> › <b>会员内容</b></div>
-<main>
-  <div class="eyebrow">Pro · Live Intelligence</div>
-  <h1>NIP vs NAVI · G1 局中弹幕情报快照 · 2026-11-30</h1>
-  <p class="lead">比赛结束前，赛前、BP 与局中节点正文仅向有效会员开放。赛后复盘会自动免费公开。</p>
-  <section class="card">
-    <div class="lock" aria-hidden="true">⌁</div>
-    <h2>会员内容已锁定</h2>
-    <p>当前公开页面只有标题与访问边界，不包含情报正文。请使用你登记过的 Telegram 用户名或 QQ 号登录；服务端会检查会员状态与到期时间。</p>
-    <div class="actions">
-      <a id="memberLogin" class="btn primary" href="/danmu/login?next=/intel/intel_danmu_NIP-Natus%20Vincere_2026-11-30_g1_bp.html" data-server-login="https://abstracts-they-virtue-glad.trycloudflare.com/danmu/login?next=/intel/intel_danmu_NIP-Natus%20Vincere_2026-11-30_g1_bp.html" data-local-login="/danmu/login?next=/intel/intel_danmu_NIP-Natus%20Vincere_2026-11-30_g1_bp.html">会员登录并查看</a>
-      <a class="btn secondary" href="../subscribe.html">了解订阅</a>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a><a href="../subscribe.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">订阅</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">NIP-Natus Vincere 2026-11-30 g1 bp</b></div>
+<div class="page">
+  <div class="warning" data-quality="mixed-source-filtered">
+    <b>数据边界：</b>本节点切片 1,597 条，其中同一时段并行出现 PVISION / 100 Thieves 比赛语境。本页仅把可明确指向 NIP / NAVI 的 41 条直接讨论用于方向判断；并行的“小镇”、比分、飞二楼和“故意/买了”等未归属语句不套入本场，避免跨场混源。
+  </div>
+  <div class="topline">
+    <span class="brand"><span class="brand-mark"></span>局中弹幕情报</span>
+    <span>弹幕采集截止：20:47（北京）</span>
+  </div>
+  <header class="hero">
+    <div class="eyebrow">PGL Major Singapore · CS2 · BO3</div>
+    <h1>NIP <span class="muted">vs</span> NAVI</h1>
+    <p class="subtitle">G1 局中弹幕情报快照</p>
+    <div class="chips" aria-label="节点与状态">
+      <span class="chip accent">G1 · BP 后/开局</span>
+      <span class="chip">EARLY-GAME</span>
+      <span class="chip dot">局中 · 非终局</span>
+      <span class="chip dot">结果待定</span>
     </div>
-    <div class="facts"><div class="fact"><b>普通用户</b><span>可看赛后复盘与历史情报</span></div><div class="fact"><b>有效会员</b><span>可看实时赛前与局中节点</span></div><div class="fact"><b>到期后</b><span>服务端立即降级，不依赖浏览器</span></div></div>
-    <div class="notice">本页无需输入密码即可查看标题，但正文不会出现在 HTML 源码中。尚未开通或已过期账号会停留在会员验证页。</div>
-  </section>
-</main>
-<footer>弹幕情报库 · 会员内容采用服务端鉴权；比赛结束后自动转为免费复盘。</footer>
-<script>(function(){var a=document.getElementById('memberLogin');if(!a)return;var serverOrigin="https://abstracts-they-virtue-glad.trycloudflare.com";var current=location.hostname;var isServer=current==='localhost'||current==='127.0.0.1'||current==="abstracts-they-virtue-glad.trycloudflare.com";a.href=isServer?a.dataset.localLogin:a.dataset.serverLogin;})();</script>
-</body>
+    <div class="state" role="note">
+      <strong>局中·非终局，结果待定</strong>
+      <span>进度以弹幕口径为准：可归属本场的直接讨论能确认 NAVI / NIP 已被集中讨论，但未形成可核验的 G1 比分或回合进度；比分样本因并行比赛语境无法安全归属，记为“样本不足”。</span>
+    </div>
+    <div class="meta">
+      <div class="meta-item">
+        <div class="meta-label">弹幕窗口</div>
+        <div class="meta-value">20:35–20:47（北京）<br><span class="muted">原始切片 12:35–12:47 UTC</span></div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">全切片样本</div>
+        <div class="meta-value">1,597 条 · 785 用户<br><span class="muted">全局密度 123.4 条/分钟</span></div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">可归属本场讨论</div>
+        <div class="meta-value">41 条 · 36 个昵称<br><span class="muted">均为 CSBOY 官方房</span></div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">当前结论</div>
+        <div class="meta-value">NAVI 方向占优<br><span class="muted">单源待验证 · 结果待定</span></div>
+      </div>
+    </div>
+    <div class="quality">
+      <b>来源完整性</b>
+      <span>实际：CSBOY 官方房、CSBOY-Mo 房，共 2 源。预期：CSBOY 官方 + CSBOY-Mo + BLAST 官方 3 源；BLAST 官方房未落盘，记为采集缺口。Mo 房当前大量讨论其他比赛，未作为本场方向证据。</span>
+    </div>
+  </header>
+  <main>
+    <section class="card" id="s1">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="lead">当前没有可核验的 G1 地图 veto、地图顺序或完整 5v5 官方阵容。地图词只作观众议题留痕，不还原为实际选图。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>情报项</th>
+              <th>当前信息</th>
+              <th>证据与边界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>G1 实际地图</td>
+              <td><strong>样本不足。</strong>没有完整 ban/pick 顺序、当前地图标题或官方 veto 记录。</td>
+              <td>弹幕口径·待官方 <span class="source gap">证据｜本场缺口</span></td>
+            </tr>
+            <tr>
+              <td>NAVI × 地图池</td>
+              <td>
+                观众持续描述 NAVI 为“七图队”“什么图都玩”。这只说明地图池宽的观众印象，不足以反推本局选图。
+                <div class="quote">navi现在七图队，啥都玩</div>
+              </td>
+              <td>20:37、20:40、20:41（北京）多条；模型二次判定为“地图池宽·中性偏正”。<span class="source core">证据｜本场弹幕 · 单源待验证</span></td>
+            </tr>
+            <tr>
+              <td>小镇 / Inferno</td>
+              <td><strong>不归属本场。</strong>切片内“小镇、香蕉道、二楼”与并行 100 Thieves–PVISION 语境重合，不能证明是 NIP–NAVI G1 地图。</td>
+              <td><span class="source gap">证据｜跨场归属缺口</span> 本页不把它写成实际选图。</td>
+            </tr>
+            <tr>
+              <td>BP 后战绩情报</td>
+              <td><strong>无战绩情报提及。</strong>没有出现“队伍×地图”的明确胜率、连胜/连败或近期交手战绩。</td>
+              <td>已完成切片与 36 条实体中性候选复核 <span class="source gap">证据｜本场缺口</span></td>
+            </tr>
+            <tr>
+              <td>阵容确认</td>
+              <td><strong>弹幕未形成可归属的完整首发名单。</strong>切片只出现零散人物与角色讨论，不能替代官方首发。</td>
+              <td>弹幕口径·待官方 <span class="source gap">证据｜本场缺口</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice">
+        <b>BP 裁决边界：</b>“NAVI 七图队”只能作为地图池宽度印象；“小镇”属于并行比赛语境。两者都不能升级为 NIP–NAVI G1 的实际地图或禁选结论。
+      </div>
+    </section>
+    <section class="card" id="situation-card">
+      <h2><span class="no">2</span>比赛局势</h2>
+      <!-- SITUATION:SYSTEM_INJECT -->
+    </section>
+    <section class="card" id="s3">
+      <h2><span class="no">3</span>方向性情报板</h2>
+      <p class="lead">可归属到 NIP / NAVI 的直接讨论共 41 条、36 个昵称。方向层明显偏向 NAVI，但样本来自单一房间，且存在对 NAVI 节奏与稳定性的反向提醒。</p>
+      <div class="grid-2">
+        <article class="panel accent">
+          <h3>正锚点 · 看好谁赢</h3>
+          <div class="verdict">看好 NAVI 赢 G1</div>
+          <p><strong>对象：</strong>NAVI。窗口内出现 11 条明确正向或防守性正向表述，包括“NAVI 变强”“冠军啊”“进攻赏心悦目”“二阶段太超模”。</p>
+          <p><strong>时间：</strong>20:36–20:47（北京）；模型二次判定纳入 20:44“NAVI 在二阶段太超模”、20:47“这才是真正的 NAVI”等候选。</p>
+          <p><strong>验证：</strong>待 G1 结果回填。当前依据是观众对队伍层级、火力和进攻观感的评价，不带地图胜率依据。</p>
+          <p><span class="source core">证据｜本场弹幕 · 单源待验证</span> <span class="source">验证｜待定</span></p>
+        </article>
+        <article class="panel">
+          <h3>负锚点 · 看衰谁输</h3>
+          <div class="verdict">看衰 NIP 输 G1</div>
+          <p><strong>对象：</strong>NIP。窗口内出现 9 条明确负向表述，集中在枪法差距、面对一线队适应能力和当前局面评价。</p>
+          <p><strong>时间：</strong>20:37–20:45（北京）；代表口径为“NIP 枪法比 NAVI 差一截”“一打一线队就原形毕露”“NIP 走远了”。</p>
+          <p><strong>验证：</strong>待 G1 结果回填。负锚与 NAVI 正锚同向，但没有可归属本场的地图或盘口数据形成第二类证据。</p>
+          <p><span class="source core">证据｜本场弹幕 · 单源待验证</span> <span class="source">验证｜待定</span></p>
+        </article>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>群体共识 · 41 条 / 36 个昵称</h3>
+        <div class="verdict">NAVI 方向共识 · 存在节奏分歧</div>
+        <p>方向层面，11 条正向 NAVI 与 9 条看衰 NIP 同向，构成“NAVI 更被看好”的群体倾向；另有 9 条属于 NAVI 节奏、稳定性或“别把两队都看死”的保留意见，因此不能写成一致共识。 <span class="source core">证据｜本场弹幕 · 单源待验证</span></p>
+        <p><strong>主要分歧：</strong>20:36–20:47（北京）多次提醒 NAVI 打得慢、提速易犯错、历史上也会“便秘”；这类分歧削弱的是 NAVI 的确定性，不反转 NIP 负锚。</p>
+        <div class="flow" aria-label="规则层情绪叙事">
+          <div class="flow-cell">
+            <div class="flow-time">20:35–20:39（北京）</div>
+            <div class="flow-value">331 条 · 净 +7</div>
+            <div class="flow-note">规则层正面</div>
+          </div>
+          <div class="flow-cell">
+            <div class="flow-time">20:39–20:43（北京）</div>
+            <div class="flow-value">748 条 · 净 +15</div>
+            <div class="flow-note">正面情绪增强</div>
+          </div>
+          <div class="flow-cell">
+            <div class="flow-time">20:43–20:47（北京）</div>
+            <div class="flow-value">518 条 · 净 +13</div>
+            <div class="flow-note">正 20 / 负 7</div>
+          </div>
+        </div>
+        <p>规则层叙事合计正 60 / 负 25、净 +35；转折峰值在 20:43（北京），303 条，正 16 / 负 7。该聚合覆盖并行比赛语境，只作为情绪背景；本页方向结论以 41 条目标队直接讨论为准。 <span class="source core">证据｜本场弹幕（全局窗口）</span> <span class="source gap">归属缺口</span></p>
+      </div>
+      <div class="panel empty" style="margin-top:12px">
+        <h3>灰信号条件预测</h3>
+        <div class="verdict">今日无灰信号 · 无法定向</div>
+        <p>不存在可归属到 NIP 或 NAVI 的灰信号。原始窗口中“故意的 / 买了自己输”等 4 条均未写明对象，并与 Mo 房其他比赛语境重合；不把兑换方向写成 NIP 输、NAVI 赢或反向结论。 <span class="source core">证据｜本场弹幕</span> <span class="source gap">对象归属不足</span></p>
+      </div>
+      <details class="salvage">
+        <summary>中性弹幕二次判定：36 条实体候选 + 4 条非实体候选</summary>
+        <div class="salvage-body">
+          <p><strong>模型二次判定：</strong>36 条实体候选中，17 条可识别出与 NAVI / NIP / 地图池有关的真实评价或保留意见，已纳入锚点与分歧；“666”、问号、纯情绪表情以及明确讨论其他队伍、赛程或历史闲聊的候选不纳入方向信号。</p>
+          <p><strong>代表入选：</strong>“NAVI 在二阶段还是太超模”判为正向；“NAVI 开始便秘”判为负向保留；“别把 NAVI 看死、也别把 NIP 看死”判为双向谨慎；“NAVI 七图队”判为地图池宽度而非实际选图。 <span class="source core">证据｜本场弹幕</span></p>
+          <p><strong>未入选逻辑：</strong>4 条非实体候选为问号与笑声，不硬判情绪；其他队伍、选手玩梗、赛程提问与无对象闲聊不套入本场。</p>
+        </div>
+      </details>
+    </section>
+    <section class="card" id="s4">
+      <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <div class="gray">
+        <div class="gray-mark">!</div>
+        <div>
+          <h3>今日无灰信号</h3>
+          <p><strong>可归属本场：</strong>0 条。就 NIP / NAVI 的直接讨论而言，没有出现“假赛、放水、故意输、剧本或操盘”的可归属质疑。</p>
+          <p><strong>原始候选：</strong>规则层另抓到 4 条“故意的 / 买自己输 / 故意输”表述；这些均为观众质疑，非结论，且均未点名队伍，所在 Mo 房在同一时段集中讨论 100 Thieves–PVISION，因此对象与比赛均无法确认。</p>
+          <p><strong>风险等级：</strong><span class="risk">未评级</span>。对象与比赛归属不足，不能定为 NIP 或 NAVI 的风险，更不构成假赛证据。</p>
+          <p><strong>条件方向：</strong>无法定向。只有后续出现同对象、同队的重复质疑，并与本场画面或盘口形成交叉证据，才可把对应一侧列为“风险侧”。</p>
+          <p><span class="source core">证据｜本场弹幕 · 0 条可归属</span> <span class="source">盘口对照｜样本不足</span></p>
+        </div>
+      </div>
+      <details class="salvage">
+        <summary>原始灰词审计：4 条候选均因对象缺口未计入本场</summary>
+        <div class="salvage-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>北京时间</th>
+                  <th>观众质疑，非结论</th>
+                  <th>指向对象</th>
+                  <th>风险等级</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>20:43:05</td>
+                  <td>“这是故意的？”</td>
+                  <td>未点名</td>
+                  <td>未评级｜归属缺口</td>
+                </tr>
+                <tr>
+                  <td>20:43:29</td>
+                  <td>“故意的”</td>
+                  <td>未点名</td>
+                  <td>未评级｜归属缺口</td>
+                </tr>
+                <tr>
+                  <td>20:43:32</td>
+                  <td>“俩队都买了自己输吗”</td>
+                  <td>未点名</td>
+                  <td>未评级｜归属缺口</td>
+                </tr>
+                <tr>
+                  <td>20:45:51</td>
+                  <td>“故意输真没意思”</td>
+                  <td>未点名</td>
+                  <td>未评级｜归属缺口</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>纪律：</strong>以上仅为观众质疑留痕，非结论；不写入任何队伍或选手的假赛判断。</p>
+        </div>
+      </details>
+      <p class="discipline">纪律：灰信号只作风险标注与后续核验线索，禁止升级为实锤；本页状态仍为“局中·非终局，结果待定”。</p>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>数据：runtime/vps_intel/cs2-nip-navi-2026-11-30_g1_bp_intel.json · data/intel_slices/cs2-nip-navi-2026-11-30_g1_bp.jsonl</span>
+    <span>生成：2026-11-30 20:50（北京）</span>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.__sitPoll) return;
+  window.__sitPoll = true;
+  function tsOf(el) {
+    if (!el) return null;
+    var w = el.querySelector("[data-sit-ts]");
+    var r = el.querySelector("[data-rat-ts]");
+    var tw = w ? (+w.getAttribute("data-sit-ts") || 0) : 0;
+    var tr = r ? (+r.getAttribute("data-rat-ts") || 0) : 0;
+    var t = Math.max(tw, tr);
+    return t > 0 ? t : null;
+  }
+  function swap() {
+    fetch(window.location.href.split("#")[0], { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var fresh = doc.getElementById("situation-card");
+        var cur = document.getElementById("situation-card");
+        if (!fresh || !cur) return;
+        var tNew = tsOf(fresh), tCur = tsOf(cur);
+        // 单调守卫：当前已有时间戳时，新卡缺失或更旧则跳过（防 CDN 多节点回跳）
+        if (tCur != null && (tNew == null || tNew <= tCur)) return;
+        cur.outerHTML = fresh.outerHTML;
+      })
+      .catch(function () {});
+  }
+  setInterval(swap, 60000);
+})();
+</script><script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
 </html>
