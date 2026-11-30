@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liquid vs MIBR · G1 局中弹幕情报快照</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5e7;
+      --accent: #0071e3;
+      --accent-soft: #e8f2ff;
+      --warn-soft: #fff5e8;
+      --warn-ink: #9a5b00;
+      --risk-soft: #fff0ee;
+      --risk-ink: #a33a2b;
+      --soft: #f2f2f4;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+    .hero,
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, .045);
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .045);
+    }
+    .hero {
+      padding: 30px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -110px;
+      top: -150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 113, 227, .13), rgba(0, 113, 227, 0) 68%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      max-width: 820px;
+      font-size: clamp(26px, 4.2vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      font-weight: 800;
+    }
+    h1 span {
+      color: var(--sub);
+      font-weight: 560;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a3a3c;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    .badge.primary {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .badge.warning {
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+      border-color: #f0dfc8;
+    }
+    .lede {
+      max-width: 930px;
+      margin: 0;
+      color: #3a3a3c;
+      font-size: 15px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .meta {
+      min-width: 0;
+      padding: 13px 14px;
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+    }
+    .meta-label {
+      display: block;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 650;
+      margin-bottom: 3px;
+    }
+    .meta-value {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .coverage {
+      margin-top: 12px;
+      padding: 12px 14px;
+      color: #4b4b50;
+      background: #f8f8fa;
+      border-radius: 14px;
+      font-size: 12.5px;
+    }
+    .card {
+      padding: 26px;
+      margin-top: 18px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      font-size: clamp(20px, 2.8vw, 26px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+    .no {
+      display: inline-grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+      border-radius: 10px;
+      color: #ffffff;
+      background: var(--accent);
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 5px 14px rgba(0, 113, 227, .2);
+    }
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    p { margin: 8px 0; }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    li { margin: 5px 0; }
+    code {
+      color: #37373c;
+      background: #f1f1f3;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: .9em;
+    }
+    .src {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: 2px;
+      margin: 0 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #0057ad;
+      background: var(--accent-soft);
+      font-size: 10.5px;
+      font-weight: 750;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .src.pending {
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+    }
+    .src.spec {
+      color: #6642a8;
+      background: #f3edff;
+    }
+    .src.gap {
+      color: #5f5f65;
+      background: #eeeeF0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mini,
+    .direction,
+    .gray-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fcfcfd;
+      padding: 16px;
+    }
+    .mini.highlight {
+      border-color: #c9e1fa;
+      background: linear-gradient(180deg, #f7fbff, #ffffff);
+    }
+    .mini-label {
+      display: block;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .mini-value {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .mini-note {
+      color: #57575c;
+      font-size: 12.5px;
+    }
+    .notice {
+      margin-top: 13px;
+      padding: 14px 15px;
+      border: 1px solid #cfe3f9;
+      border-radius: 15px;
+      background: #f5faff;
+      font-size: 13px;
+    }
+    .notice.warning {
+      border-color: #f0dfc8;
+      background: var(--warn-soft);
+    }
+    .notice.rule {
+      border-color: #ead9d5;
+      background: var(--risk-soft);
+      color: #5c302a;
+    }
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+    .roster-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #ffffff;
+    }
+    .roster-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+      font-size: 15px;
+    }
+    .roster-card span {
+      color: #4b4b50;
+      font-size: 13px;
+    }
+    .inject-slot {
+      min-height: 92px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      border: 1px dashed #cfcfd4;
+      border-radius: 16px;
+      color: var(--sub);
+      background: #fafafa;
+      text-align: center;
+      font-size: 13px;
+    }
+    .progress {
+      padding: 15px;
+      border-radius: 17px;
+      background: #f7fbff;
+      border: 1px solid #cfe3f9;
+      margin-bottom: 13px;
+    }
+    .progress strong {
+      display: block;
+      color: #125794;
+      font-size: 15px;
+    }
+    .direction {
+      background: #ffffff;
+    }
+    .direction.positive {
+      border-top: 3px solid #2d8f5b;
+    }
+    .direction.negative {
+      border-top: 3px solid #b65447;
+    }
+    .direction.consensus {
+      border-top: 3px solid var(--accent);
+    }
+    .direction.conditional {
+      border-top: 3px solid #8a6ab9;
+    }
+    .direction-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .confidence {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #57575c;
+      background: #f0f0f2;
+      font-size: 10.5px;
+      font-weight: 750;
+    }
+    .direction ul {
+      padding-left: 18px;
+      color: #3a3a3c;
+      font-size: 12.7px;
+    }
+    details {
+      margin-top: 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fafafa;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      cursor: pointer;
+      color: #3f3f43;
+      font-size: 12.5px;
+      font-weight: 750;
+      user-select: none;
+    }
+    details[open] summary {
+      border-bottom: 1px solid var(--line);
+      background: #f5f5f7;
+    }
+    .details-body {
+      padding: 13px 14px;
+      color: #4d4d52;
+      font-size: 12.5px;
+      background: #ffffff;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th,
+    td {
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      color: #5e5e63;
+      background: #f8f8fa;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child,
+    td:nth-child(2) {
+      white-space: nowrap;
+      color: var(--sub);
+    }
+    .included { color: #125794; font-weight: 700; }
+    .excluded { color: #77777c; }
+    .gray-list {
+      display: grid;
+      gap: 10px;
+    }
+    .gray-item {
+      border-left: 3px solid #bd5a4b;
+      background: #fffafa;
+    }
+    .gray-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .risk {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--risk-ink);
+      background: var(--risk-soft);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .quote {
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: #4b3a37;
+      background: #f7efed;
+      font-size: 12.5px;
+    }
+    .gray-item p {
+      color: #4d4d52;
+      font-size: 12.5px;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 4px 0;
+      color: var(--sub);
+      font-size: 11.5px;
+    }
+    @media (max-width: 880px) {
+      .meta-grid,
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 20px, 1120px);
+        padding-top: 12px;
+      }
+      .hero,
+      .card {
+        border-radius: 20px;
+      }
+      .hero {
+        padding: 22px 18px;
+      }
+      .card {
+        padding: 20px 16px;
+      }
+      .meta-grid,
+      .grid-2,
+      .grid-4,
+      .roster {
+        grid-template-columns: 1fr;
+      }
+      h2 {
+        align-items: flex-start;
+      }
+      .footer {
+        display: block;
+      }
+      .footer span {
+        display: block;
+        margin: 4px 0;
+      }
+    }
+  </style>
+</head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">Liquid-MIBR 2026-11-30 g1 end</b></div>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow">Danmu Intel · CS2 · G1 GAME-REVIEW</div>
+      <h1>Liquid <span>vs</span> MIBR｜G1 局中弹幕情报快照</h1>
+      <div class="badges" aria-label="节点状态">
+        <span class="badge primary">局中·非终局，结果待定</span>
+        <span class="badge warning">G1 已结束 · 结果待官方核对</span>
+        <span class="badge">节点：G1｜局末/局间</span>
+        <span class="badge">进度以弹幕口径为准</span>
+      </div>
+      <p class="lede">
+        Polymarket 的 Game 1 Winner 市场已完成结算并提供候选结果；官方比分与终局结构源仍待核对。
+        弹幕中 Liquid 一度大幅落后，后段出现“本来要追平”“6 个赛点”等追近叙事，
+        但比分说法不统一，因此本页不写确定性比分，也不把 G1 结果外推为系列赛终局。
+        <span class="src">本场弹幕</span>
+        <span class="src pending">弹幕口径·待官方</span>
+      </p>
+      <div class="meta-grid">
+        <div class="meta">
+          <span class="meta-label">数据窗口</span>
+          <span class="meta-value">11-30 14:08–14:48（北京）<br><small>06:08–06:48 UTC</small></span>
+        </div>
+        <div class="meta">
+          <span class="meta-label">采集截止</span>
+          <span class="meta-value">14:48（北京）</span>
+        </div>
+        <div class="meta">
+          <span class="meta-label">弹幕样本</span>
+          <span class="meta-value">4,149 条 · 1,330 用户<br><small>103.6 条/分钟</small></span>
+        </div>
+        <div class="meta">
+          <span class="meta-label">本场聚焦样本</span>
+          <span class="meta-value">868 条 · 421 用户</span>
+        </div>
+      </div>
+      <div class="coverage">
+        <strong>数据源与完整性：</strong>
+        实际覆盖 2 个虎牙直播间：<code>huya_csboy_official</code>（3,068 条、1,037 用户）与
+        <code>huya_csboy_mo</code>（1,081 条、355 用户）。本切片没有 SOOP、Twitch、Kick
+        或其他登记直播源，跨平台完整性与多源确认能力存在缺口。
+        <span class="src gap">来源缺口</span>
+      </div>
+    </header>
+    <section class="card" id="bp-anchor">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p>
+        本窗最强的当前地图线索为 <strong>Cache / 死城之谜（叉车）</strong>。在 14:13–14:28 的当前图证据簇中，
+        共有 16 条、16 位用户，CSBOY 官方房与 Mo 房均有出现；其中 6 条直接评价 Liquid × Cache 的防守与 CT 执行。
+        另见 Anubis / 阿努比斯 6 条、Ancient / 遗迹 4 条，但多用于后续选图、历史对比或混场讨论。
+        地图与禁选顺序均未获官方结构源确认。
+        <span class="src">本场弹幕</span>
+        <span class="src pending">弹幕口径·待官方</span>
+      </p>
+      <div class="roster">
+        <div class="roster-card">
+          <strong>Liquid 阵容</strong>
+          <span>NAF · EliGE · malbsMd · Jorko · JT</span>
+        </div>
+        <div class="roster-card">
+          <strong>MIBR 阵容</strong>
+          <span>insani · LNZ · venomzera · nqz · tomaszin</span>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="mini highlight">
+          <span class="mini-label">当前地图主线索</span>
+          <span class="mini-value">Cache / 死城之谜（叉车）</span>
+          <span class="mini-note">
+            14:26–14:28 两房出现集中地图辨认；官方选图待确认。
+            <span class="src pending">弹幕口径·待官方</span>
+          </span>
+        </div>
+        <div class="mini">
+          <span class="mini-label">禁选 / 选图顺序</span>
+          <span class="mini-value">样本不足</span>
+          <span class="mini-note">
+            “图一是谁的选图”等追问存在，但没有可复核的 ban/pick 顺序。
+            <span class="src gap">样本不足</span>
+          </span>
+        </div>
+        <div class="mini">
+          <span class="mini-label">Liquid × 当前图</span>
+          <span class="mini-value">防守评价偏负</span>
+          <span class="mini-note">
+            6 条直接评价叉车防守；另有多条“不会守、CT 被打爆、走远了”。
+            <span class="src">本场弹幕</span>
+          </span>
+        </div>
+        <div class="mini">
+          <span class="mini-label">MIBR × 当前图</span>
+          <span class="mini-value">局部偏正 · 样本偏薄</span>
+          <span class="mini-note">
+            14:19:59 出现“这图进攻比防守强”，但同时有人认为其后程会掉。
+            <span class="src">本场弹幕</span><span class="src pending">单房待验证</span>
+          </span>
+        </div>
+      </div>
+      <details>
+        <summary>查看地图与禁选证据样本（每个信号最多 2 条）</summary>
+        <div class="details-body">
+          <p><strong>Cache / 死城之谜（叉车）：</strong>14:26:45“液体完全不会守叉车” · Mo 房；14:27:34“液体叉车 CT 被打爆，这图可以投降了啊” · CSBOY 官方房。<span class="src">本场弹幕</span></p>
+          <p><strong>Anubis / 阿努比斯：</strong>14:31:06“液体祈祷自选图阿努比斯吧”；14:46:34“阿努比斯，液体玩的明白么”。两句更像后续图或选图评价，不能倒推为当前图。<span class="src">本场弹幕</span><span class="src pending">弹幕口径·待官方</span></p>
+          <p><strong>Ancient / 遗迹：</strong>14:12:32“遗迹的 B 最难打了”；14:46:37“昨天被 NAVI 暴打，今天还选遗迹？”。语境不足以确认当前图。<span class="src">本场弹幕</span><span class="src gap">语义待确认</span></p>
+        </div>
+      </details>
+      <div class="notice warning">
+        <strong>BP 后地图战绩情报：</strong>
+        未见可复核的“队伍 × 地图、日期、对手、胜率”完整战绩链。14:26:50 虽提到
+        “液体叉车防守确实烂，之前打野鸡进攻 11 分都加时了”，但对手、日期和赛事均无法唯一确认，
+        因此不升级为历史锚点。
+        <span class="src">本场弹幕</span>
+        <span class="src gap">无可复核战绩链</span>
+      </div>
+    </section>
+    <section class="card" id="situation-card">
+      <h2><span class="no">2</span>比赛局势</h2>
+      <!-- SITUATION:WIN:BEGIN -->
+      <div class="inject-slot">比赛局势由规则层系统注入，本段不由本报告改写。</div>
+      <!-- SITUATION:WIN:END -->
+      <!-- SITUATION:RATINGS:BEGIN -->
+      <!-- SYSTEM RATINGS INJECTION SLOT -->
+      <!-- SITUATION:RATINGS:END -->
+    </section>
+    <section class="card" id="direction-board">
+      <h2><span class="no">3</span>方向性情报板</h2>
+      <div class="progress">
+        <strong>弹幕进度主线：Liquid 先落后，后段出现追近与反扑叙事；G1 结果仍以官方核对为准。</strong>
+        <p>
+          14:24–14:29 出现 1-8、2-9、3-9 等互相滞后的比分说法；
+          14:32–14:43 又出现“必翻”“本来要追平”“6 个赛点”等追近叙事。
+          这些样本能描述情绪转折，不能合成一个可靠精确比分。
+          <span class="src">本场弹幕</span><span class="src pending">弹幕口径·待官方</span>
+        </p>
+      </div>
+      <div class="grid-4">
+        <article class="direction positive">
+          <div class="direction-head">
+            <h3>正锚点 · MIBR / insani 持续压制</h3>
+            <span class="confidence">单房待验证</span>
+          </div>
+          <ul>
+            <li><strong>对象：</strong>MIBR，重点为 insani。</li>
+            <li><strong>依据：</strong>14:39:05“insani 好起来了，液体够呛”；14:41:34“insani 正常发挥，液体就别想赢”；14:43:08“insani 真强”。另有 14:19:28“灭霸这闪光弹真可以”。</li>
+            <li><strong>样本：</strong>人工复核后保留 8 条明确 MIBR 正向或压制表达 / 7 位用户，全部来自 CSBOY 官方房；另有 1 条中性候选回收为“insani 相对来劲”。</li>
+            <li><strong>验证：</strong>Polymarket G1 Winner 结算指向 MIBR，方向初步一致；官方比分与终局仍待核对。<span class="src">本场弹幕</span><span class="src pending">Polymarket 候选·官方待核</span></li>
+          </ul>
+        </article>
+        <article class="direction positive">
+          <div class="direction-head">
+            <h3>弱正锚 · Liquid / Jorko 短暂反扑</h3>
+            <span class="confidence">分歧信号</span>
+          </div>
+          <ul>
+            <li><strong>对象：</strong>Liquid 的 Jorko 火力点与队伍追分能力。</li>
+            <li><strong>依据：</strong>14:14:34–14:14:41 连续“鸡哥牛逼 / 太狠了”；14:36:07–14:36:59 再次出现“鸡哥牛逼 / 太强了 / 无敌了”；14:43:13“本来要追平了”。</li>
+            <li><strong>边界：</strong>这些是选手高光与追分期待，不等于团队胜负锚；14:37:53 同一时段也有“鸡哥带不动”。</li>
+            <li><strong>验证：</strong>弹幕叙事显示曾追近，但未形成足以翻转主共识的持续正锚；官方赛果待核。<span class="src">本场弹幕</span><span class="src pending">模型二次判定</span></li>
+          </ul>
+        </article>
+        <article class="direction negative">
+          <div class="direction-head">
+            <h3>负锚点 · Liquid 执行与地图防守</h3>
+            <span class="confidence">方向集中</span>
+          </div>
+          <ul>
+            <li><strong>对象：</strong>Liquid 团队，重点涉及 Jorko、NAF、JT 与叉车防守。</li>
+            <li><strong>依据：</strong>14:22:12“没战术，没枪法”；14:28:41“液体叉车走远了”；14:37:06“NAF 这个摊子”；14:47:08“液体本来就是垃圾，根本不会进攻”。</li>
+            <li><strong>样本：</strong>规则层 Liquid 标注为 227 次提及、11 正 / 32 负；中性候选二次判定再回收 26 组 / 34 次负向表达。人工聚焦的明确负向候选覆盖 80 位用户，直接 Liquid×Cache 负评为 6 条 / 6 人。</li>
+            <li><strong>验证：</strong>负向叙事覆盖整局并延续到局末；最终结果仍待官方核对。<span class="src">本场弹幕</span><span class="src pending">单房待验证</span></li>
+          </ul>
+        </article>
+        <article class="direction consensus">
+          <div class="direction-head">
+            <h3>群体共识 · 偏空 Liquid，但有明显分歧</h3>
+            <span class="confidence">弹幕口径</span>
+          </div>
+          <ul>
+            <li><strong>核心样本：</strong>4,149 条 / 1,330 用户；直接绑定 Liquid 或 MIBR 的 868 条 / 421 用户。</li>
+            <li><strong>主线：</strong>规则层全窗叙事 158 正 / 177 负，净 −19；时间线从 14:16 的 −18 到 14:24 分歧，14:32 回升 +5，14:40 再降至 −8。因混入旁场，不能把全窗净值直接归给本场。</li>
+            <li><strong>本场复核：</strong>规则层 Liquid 明确为 11 正 / 32 负，中性候选再回收 34 次负向；MIBR 人工明示正向为 8 条 / 7 人。方向明显偏空 Liquid，但正向样本仍存在。</li>
+            <li><strong>分歧：</strong>14:36 出现 Jorko 高光密度峰，14:43 出现追近叙事；同时有人质疑 MIBR 后程会掉，故不是无分歧单边共识。<span class="src">本场弹幕</span><span class="src pending">单房待验证</span></li>
+          </ul>
+        </article>
+      </div>
+      <div class="grid-2" style="margin-top:12px">
+        <article class="direction conditional">
+          <div class="direction-head">
+            <h3>灰信号条件预测</h3>
+            <span class="confidence">推测·待验证</span>
+          </div>
+          <ul>
+            <li>唯一能明确映射到本场对象的质疑是 14:42:17“jorko 买了”，指向 Jorko / Liquid。</li>
+            <li><strong>条件方向：</strong>若该质疑被真实证据证实，才会强化 Liquid 负向并条件式指向 MIBR；当前仅有单用户、单房表达，不能兑现。</li>
+            <li><strong>盘口校验：</strong>本切片盘口数字讨论为 0，无法完成灰信号 × 盘口交叉验证。<span class="src spec">推测·待验证</span><span class="src gap">盘口缺源</span></li>
+          </ul>
+        </article>
+        <article class="direction consensus">
+          <div class="direction-head">
+            <h3>中性弹幕二次判定摘要</h3>
+            <span class="confidence">模型二次判定</span>
+          </div>
+          <ul>
+            <li>逐条复核 40 组 <code>neutral_salvage</code> 候选，共覆盖 61 次重复表达。</li>
+            <li><strong>纳入：</strong>26 组 / 34 次出现可确认围绕 Liquid 当前表现或对局方向的真实情绪，其中主方向为负；1 组相对正向指向 insani / MIBR。</li>
+            <li><strong>排除：</strong>14 组属于旁场比较、转会传闻、纯造梗、语义不足或非本场实体，不硬套情绪。</li>
+            <li>“飞舞液体”“液体到此为止了”“不要让液体拿分”等回收为负向；“鸡哥”单字、问号、纯聊天不单独立锚。<span class="src">本场弹幕</span><span class="src spec">模型二次判定</span></li>
+          </ul>
+        </article>
+      </div>
+      <details>
+        <summary>展开：40 组 neutral_salvage 逐条二次判定</summary>
+        <div class="details-body">
+          <p>
+            判定原则：只纳入能确认真实情绪且能落到本场对象或对局方向的候选；
+            旁场、转会、纯玩梗、语义不明与没有主体的句子不写。
+            <span class="src spec">模型二次判定</span>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>北京时间</th><th>候选摘要</th><th>二次判定</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>14:14</td><td>Faze up</td><td class="excluded">旁场玩梗，排除</td></tr>
+                <tr><td>2</td><td>14:23</td><td>内马尔工资能买黑豹俱乐部吗</td><td class="excluded">足球梗 / 其他队，排除</td></tr>
+                <tr><td>3</td><td>14:37</td><td>donk 和鸡哥碰上了你考谁</td><td class="excluded">跨选手提问，未表达本局方向</td></tr>
+                <tr><td>4</td><td>14:14</td><td>PGL 亚军、和黑豹打满五局，算不算野鸡</td><td class="excluded">其他队历史争论，排除</td></tr>
+                <tr><td>5</td><td>14:19</td><td>insani 可能要转会</td><td class="excluded">转会传闻，不作局内锚点</td></tr>
+                <tr><td>6</td><td>14:28</td><td>不要让液体拿分啊</td><td class="included">明确反向助威，纳入 Liquid 负向</td></tr>
+                <tr><td>7</td><td>14:30</td><td>第二阶段追着鸡哥杀</td><td class="included">本场选手负向叙事，纳入低置信负锚</td></tr>
+                <tr><td>8</td><td>14:30</td><td>借 10 分，绿龙还</td><td class="excluded">Spirit 旁场玩梗</td></tr>
+                <tr><td>9</td><td>14:18</td><td>飞舞液体</td><td class="included">明确负评，纳入</td></tr>
+                <tr><td>10</td><td>14:19</td><td>insani 可能转会（重复）</td><td class="excluded">转会传闻重复</td></tr>
+                <tr><td>11</td><td>14:22</td><td>白鲨老板给教父买飞机</td><td class="excluded">其他游戏 / 俱乐部闲聊</td></tr>
+                <tr><td>12</td><td>14:22</td><td>内马尔一周工资够黑豹一年</td><td class="excluded">足球梗</td></tr>
+                <tr><td>13</td><td>14:23</td><td>鸟狙爆头载物</td><td class="excluded">其他选手，排除</td></tr>
+                <tr><td>14</td><td>14:24</td><td>液体到此为止了</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>15</td><td>14:44</td><td>走掉了，液体</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>16</td><td>14:44</td><td>液体教练在哪</td><td class="included">执行 / 指挥负评，纳入低置信负向</td></tr>
+                <tr><td>17</td><td>14:46</td><td>赢过小蜜蜂</td><td class="excluded">主体与赛事语境不明</td></tr>
+                <tr><td>18</td><td>14:11</td><td>液体咋了？这么抿</td><td class="included">被动执行负评，纳入</td></tr>
+                <tr><td>19</td><td>14:12</td><td>液体就这样了没了</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>20</td><td>14:13</td><td>液体太蠢没办法</td><td class="included">明确负评，纳入</td></tr>
+                <tr><td>21</td><td>14:14</td><td>液体现在这枪有点软</td><td class="included">即时状态负评，纳入</td></tr>
+                <tr><td>22</td><td>14:16</td><td>哪有那么多量产 donk</td><td class="excluded">跨选手背景争论</td></tr>
+                <tr><td>23</td><td>14:19</td><td>对面丢什么道具都吃</td><td class="included">执行负评，纳入</td></tr>
+                <tr><td>24</td><td>14:21</td><td>真服了这液体</td><td class="included">真实不满情绪，纳入</td></tr>
+                <tr><td>25</td><td>14:22</td><td>没战术，没枪法</td><td class="included">团队执行负评，纳入</td></tr>
+                <tr><td>26</td><td>14:22</td><td>液体怎么这么烂，1 分够吗</td><td class="included">比分焦虑与负评，纳入</td></tr>
+                <tr><td>27</td><td>14:24</td><td>2-0 回家吧</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>28</td><td>14:24</td><td>拉完了液体</td><td class="included">明确负评，纳入</td></tr>
+                <tr><td>29</td><td>14:24</td><td>insani 拉了好几天，打液体却来劲</td><td class="included">相对看好 insani，纳入低置信正锚</td></tr>
+                <tr><td>30</td><td>14:25</td><td>防守就拿一分真有你的液体</td><td class="included">地图防守负评，纳入</td></tr>
+                <tr><td>31</td><td>14:27</td><td>液体真的像💩</td><td class="included">明确负评，纳入</td></tr>
+                <tr><td>32</td><td>14:27</td><td>液体这么拉</td><td class="included">明确负评，纳入</td></tr>
+                <tr><td>33</td><td>14:27</td><td>液体要么暴打要么被暴打</td><td class="included">对当前被暴打的负评，纳入</td></tr>
+                <tr><td>34</td><td>14:28</td><td>液体和 LVG 有相似感</td><td class="excluded">跨队比较，情绪方向不明确</td></tr>
+                <tr><td>35</td><td>14:29</td><td>这比分液体没了</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>36</td><td>14:29</td><td>液体肯定是没了</td><td class="included">明确看衰，纳入</td></tr>
+                <tr><td>37</td><td>14:29</td><td>CT 图液体基本没了</td><td class="included">地图与局势负评，纳入</td></tr>
+                <tr><td>38</td><td>14:31</td><td>液体真的让人失望</td><td class="included">真实负向情绪，纳入</td></tr>
+                <tr><td>39</td><td>14:32</td><td>借十分，绿龙真还</td><td class="excluded">Spirit 旁场玩梗</td></tr>
+                <tr><td>40</td><td>14:32</td><td>液体太没脑子了</td><td class="included">执行负评，纳入</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="card" id="gray-signals">
+      <h2><span class="no">4</span>灰信号汇总</h2>
+      <p>
+        规则层命中 8 条灰词候选。逐条复核后保留 5 组与“故意失误 / 买了 / 放分”相关的低风险观众质疑，
+        排除 3 组纯下注、转会玩笑或其他游戏话题。所有条目均为“观众质疑，非结论”。
+        <span class="src">本场弹幕</span><span class="src spec">人工复核</span>
+      </p>
+      <div class="gray-list">
+        <article class="gray-item">
+          <div class="gray-top">
+            <h3>“想跑路、故意打菜”质疑</h3>
+            <span class="risk">风险：低</span>
+          </div>
+          <div class="quote">14:13:32（北京）“小日子是不是想跑路，故意打这么菜”</div>
+          <p><strong>观众质疑，非结论。</strong>指向对象为“小日子”，无法从本窗唯一映射到 Liquid 或 MIBR 的具体选手；仅单房一条，不构成故意失误或假赛证据。<span class="src">本场弹幕</span><span class="src pending">单源待验证</span></p>
+        </article>
+        <article class="gray-item">
+          <div class="gray-top">
+            <h3>“敢故意搞，队友会下药”回应</h3>
+            <span class="risk">风险：低</span>
+          </div>
+          <div class="quote">14:23:06（北京）“他敢故意这么搞，晚上队友就敢给他下药”</div>
+          <p><strong>观众质疑，非结论。</strong>这是对前序质疑的情绪化回应，对象泛指“他”，不能唯一归属队伍或选手；没有行为、盘口或官方证据。<span class="src">本场弹幕</span><span class="src gap">对象不明</span></p>
+        </article>
+        <article class="gray-item">
+          <div class="gray-top">
+            <h3>“他们买了”异常动机质疑</h3>
+            <span class="risk">风险：低</span>
+          </div>
+          <div class="quote">14:40:16（北京）“他们买了啊，不然这么激动”</div>
+          <p><strong>观众质疑，非结论。</strong>“他们”没有明确指向 Liquid、MIBR 或具体选手，语义可能是对比赛行为的怀疑，也可能只是聊天室互指；只作低风险留痕。<span class="src">本场弹幕</span><span class="src gap">对象不明</span></p>
+        </article>
+        <article class="gray-item">
+          <div class="gray-top">
+            <h3>“jorko 买了”直接指向质疑</h3>
+            <span class="risk">风险：低</span>
+          </div>
+          <div class="quote">14:42:17（北京）“jorko 买了”</div>
+          <p><strong>观众质疑，非结论。</strong>唯一明确指向本场对象的灰信号：对象为 Jorko / Liquid。若质疑被证据证实，条件式方向指向 MIBR；当前仅 1 条、单房、无上下文和盘口佐证，禁止写成实锤。<span class="src">本场弹幕</span><span class="src spec">条件方向：若兑现 → MIBR</span></p>
+        </article>
+        <article class="gray-item">
+          <div class="gray-top">
+            <h3>“故意放一分”质疑</h3>
+            <span class="risk">风险：低</span>
+          </div>
+          <div class="quote">14:46:12（北京）“故意放一分的吗”</div>
+          <p><strong>观众质疑，非结论。</strong>没有说明是哪一方、哪一回合，也无法确认是对战术放分、失误还是情绪反问；无法给出唯一条件方向。<span class="src">本场弹幕</span><span class="src gap">对象与回合不明</span></p>
+        </article>
+      </div>
+      <details>
+        <summary>灰词候选排除说明</summary>
+        <div class="details-body">
+          <p>14:24:18“我买了液体”是个人下注陈述；14:36:29“天路把鸡哥买了吧”是转会玩笑；规则层其余命中未同时绑定本场对象与故意行为，均不升级为灰信号。<span class="src">本场弹幕</span><span class="src spec">人工复核</span></p>
+        </div>
+      </details>
+      <div class="notice rule">
+        <strong>风险纪律：</strong>以上条目只作风险标注与盘口对照，不作假赛、剧本、操盘或选手故意失误结论。
+        本切片盘口数字讨论为 0，缺少价格与成交量对照，所有灰信号兑现状态均为“待定”。
+      </div>
+    </section>
+    <footer class="footer">
+      <span>节点：G1｜局末/局间（GAME-REVIEW） · 状态：局中·非终局，结果待定</span>
+      <span>数据窗口：11-30 14:08–14:48（北京；06:08–06:48 UTC） · 采集截止：14:48（北京）</span>
+    </footer>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
