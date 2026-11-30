@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlyQuest vs Eternal Fire｜G3 局末/局间弹幕情报快照</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e7e7ec;
+      --soft: #fafafc;
+      --accent: #0b66c3;
+      --accent-soft: #edf5ff;
+      --risk: #9b2c2c;
+      --risk-soft: #fff1f0;
+      --warn: #805b00;
+      --warn-soft: #fff8e6;
+      --ok: #087b62;
+      --ok-soft: #eaf7f2;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .045);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      width: min(1080px, calc(100% - 30px));
+      margin: 0 auto;
+      padding: 38px 0 62px;
+    }
+    .hero { padding: 8px 5px 18px; }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 760;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .node-pill, .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .node-pill {
+      padding: 6px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 680;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(35px, 7vw, 62px);
+      line-height: 1.03;
+      letter-spacing: -.052em;
+      font-weight: 800;
+    }
+    h1 .versus {
+      color: #a1a1a6;
+      font-size: .54em;
+      font-weight: 600;
+      padding: 0 .14em;
+      letter-spacing: -.02em;
+    }
+    .subtitle {
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 2.2vw, 18px);
+    }
+    .status-banner {
+      margin-top: 21px;
+      padding: 19px 21px;
+      border: 1px solid #cbdff6;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fff 0%, #f4f9ff 100%);
+      box-shadow: var(--shadow);
+    }
+    .status-banner strong {
+      display: block;
+      color: var(--accent);
+      font-size: clamp(19px, 3vw, 25px);
+      line-height: 1.35;
+      letter-spacing: -.025em;
+    }
+    .status-banner p { margin: 7px 0 0; color: #424245; font-size: 13.5px; }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--line);
+      box-shadow: var(--shadow);
+    }
+    .meta-item {
+      min-height: 92px;
+      padding: 15px 17px;
+      background: rgba(255, 255, 255, .97);
+    }
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 760;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .meta-item strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+    .source-note {
+      margin: 11px 2px 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .card {
+      margin-top: 21px;
+      padding: clamp(21px, 4vw, 36px);
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, .045);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    h2 {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0 0 19px;
+      font-size: clamp(21px, 3.8vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -.032em;
+      font-weight: 760;
+    }
+    h2 .no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      margin-top: 1px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 19px 0 9px;
+      font-size: 16px;
+      line-height: 1.42;
+      letter-spacing: -.012em;
+    }
+    p { margin: 8px 0; }
+    .lead { max-width: 930px; color: #424245; font-size: 14.5px; }
+    .small { color: var(--muted); font-size: 12.7px; }
+    .tag {
+      margin: 0 5px 0 0;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 760;
+      background: #f0f1f3;
+      color: #55555a;
+    }
+    .tag.source { background: var(--accent-soft); color: var(--accent); }
+    .tag.model { background: #f2eefe; color: #6544a8; }
+    .tag.prior { background: #f0f2f5; color: #4e5967; }
+    .tag.pending { background: var(--warn-soft); color: var(--warn); }
+    .tag.risk { background: var(--risk-soft); color: var(--risk); }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); }
+    .tag.excluded { background: #f1f1f3; color: #74747b; }
+    .callout {
+      margin: 16px 0;
+      padding: 16px 17px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .callout strong { display: block; margin-bottom: 4px; font-size: 14.5px; }
+    .callout p { margin: 4px 0; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th {
+      background: #f8f8fa;
+      color: #55555a;
+      font-size: 11px;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+      font-weight: 760;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: #2c2c2e; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .stat {
+      padding: 14px 15px;
+      border-radius: 15px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    .stat b { display: block; color: var(--accent); font-size: 22px; line-height: 1.2; }
+    .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .subcard {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #fff;
+    }
+    .subcard.emphasis { background: #fbfdff; border-color: #d9e9fa; }
+    .label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 780;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .empty-title {
+      margin: 3px 0 7px;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+    .ok-text { color: var(--ok); }
+    .risk-text { color: var(--risk); }
+    .muted { color: var(--muted); }
+    details {
+      margin-top: 15px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+    }
+    summary {
+      cursor: pointer;
+      color: #444448;
+      font-size: 13px;
+      font-weight: 680;
+    }
+    details table { margin-top: 11px; min-width: 760px; }
+    details th, details td { padding: 8px 9px; font-size: 12.2px; }
+    .system-slot {
+      padding: 28px;
+      border: 1px dashed #cdd8e7;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fbfcfe 0%, #f8faff 100%);
+      text-align: center;
+    }
+    .system-slot strong { display: block; color: #4e5967; font-size: 17px; }
+    .system-slot p { margin: 7px auto 0; max-width: 680px; color: var(--muted); font-size: 13px; }
+    .footer {
+      padding-top: 22px;
+      text-align: center;
+      color: #8a8a8f;
+      font-size: 11.5px;
+    }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 22px, 1080px); padding-top: 22px; }
+      .card { border-radius: 19px; }
+      .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-row, .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topline { align-items: flex-start; }
+      h2 { font-size: 20px; }
+    }
+    @media (max-width: 480px) {
+      .meta-strip, .stat-row, .grid-2 { grid-template-columns: 1fr; }
+      .topline { display: block; }
+      .node-pill { margin-top: 8px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; padding: 0; }
+      .card, .status-banner, .meta-strip { box-shadow: none; break-inside: avoid; }
+      details { break-inside: avoid; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">FlyQuest-Eternal Fire 2026-11-30 g3 end</b></div>
+<main class="page">
+  <header class="hero">
+    <div class="topline">
+      <div class="brand">CS2 · PGL Major Singapore 2026 · cs2-fly-ef1-2026-11-30</div>
+      <div class="node-pill">全页时间为北京时间（UTC+8）</div>
+    </div>
+    <h1>FlyQuest <span class="versus">vs</span> Eternal Fire</h1>
+    <p class="subtitle">第 3 小局 · 局末/局间（GAME-REVIEW）弹幕情报快照</p>
+    <div class="status-banner">
+      <strong>局中 · 非终局，结果待定</strong>
+      <p><span class="tag source">本场弹幕</span><span class="tag pending">官方待回填</span>第 3 小局按时间窗估计已结束，最终结果待官方与 Polymarket 结算校准。弹幕出现“11-12”“11-13”“13-11”“拿下”“稳赢”等互斥口径，只作观众过程叙述，不能作为本局赛果。</p>
+    </div>
+    <div class="meta-strip">
+      <div class="meta-item">
+        <span>数据窗口</span>
+        <strong>18:34–19:30（北京）<br>10:34–11:30 UTC</strong>
+      </div>
+      <div class="meta-item">
+        <span>弹幕采集截止</span>
+        <strong>19:30（北京）<br>11:30 UTC</strong>
+      </div>
+      <div class="meta-item">
+        <span>样本规模</span>
+        <strong>6,290 条 · 2,311 名活跃用户<br>112.5 条/分</strong>
+      </div>
+      <div class="meta-item">
+        <span>实际数据源</span>
+        <strong>2 路虎牙<br>CSBOY 官方 5,441 · CSBOY-Mo 849</strong>
+      </div>
+    </div>
+    <p class="source-note">
+      <span class="tag source">本场弹幕</span>按队名、选手别名与上下文归因，直接绑定 FlyQuest（含“绿叶 / FLY / jks”）或 EF（含“永恒之火 / jottAAA / regali / Kvem”）的弹幕为 120 条、93 名用户。其余大量文本流向 NAVI、MongolZ、Liquid 等旁场或主播闲聊，不并入本场共识。
+      <span class="tag pending">数据缺口</span>当前切片只有两路虎牙；BLAST 官方源不在切片中，是否离线未证实。
+    </p>
+  </header>
+  <section class="card" id="bp">
+    <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+    <p class="lead">
+      <span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>
+      本窗口能读出“阿努比斯（Anubis）”这一地图候选：19:14:28 两路同时出现阿努比斯讨论，19:15:06 有人补充“无敌那是老 EF”，19:16:01 继续讨论该图 CT 侧表现，19:29:55 再问“阿努比斯之夜有感觉吗”。但没有官方地图名、ban/pick 顺序或选图权落地，因此全部保持“弹幕口径·待官方”。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>项目</th><th>当前记录</th><th>来源、时间与状态</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>G3 候选地图</strong></td>
+            <td>阿努比斯 / Anubis（候选）</td>
+            <td><span class="tag source">本场弹幕</span>19:14:28、19:15:06、19:16:01、19:29:55（北京）；<span class="tag pending">弹幕口径·待官方</span></td>
+          </tr>
+          <tr>
+            <td><strong>地图禁选 / 选图顺序</strong></td>
+            <td>样本不足</td>
+            <td><span class="tag source">本场弹幕</span>没有可审计的 ban/pick 次序或选图权归属；不把地图候选写成已确认选图。</td>
+          </tr>
+          <tr>
+            <td><strong>FlyQuest × 阿努比斯</strong></td>
+            <td>无战绩情报提及</td>
+            <td><span class="tag source">本场弹幕</span>本窗口无 FlyQuest 在该图的胜率、强图或弱图表述。</td>
+          </tr>
+          <tr>
+            <td><strong>EF × 阿努比斯</strong></td>
+            <td>旧 EF 强图印象，当前阵容未验证</td>
+            <td><span class="tag source">本场弹幕</span>19:14:28“EF不是 Anubis无敌的么”；19:15:06 同窗自我修正“阿努比斯无敌那是老EF”。<span class="tag prior">历史口径·待验证</span></td>
+          </tr>
+          <tr>
+            <td><strong>BP 后战绩情报</strong></td>
+            <td><strong>无战绩情报提及</strong></td>
+            <td><span class="tag source">本场弹幕</span>无“当前 FlyQuest / EF 阵容 × G3 地图”的近期比分、胜率或交手记录。</td>
+          </tr>
+          <tr>
+            <td><strong>可识别选手对象</strong></td>
+            <td>FlyQuest：jks；EF：jottAAA、regali（热咖喱）、Kvem</td>
+            <td><span class="tag source">本场弹幕</span>19:09–19:25 的选手提及用于对象归属，不等于官方首发确认；<span class="tag pending">阵容待官方</span></td>
+          </tr>
+          <tr>
+            <td><strong>旁场/杂源排除</strong></td>
+            <td>“图三叉车”“蒙古阿努比斯”“A 队选图”等不纳入本场</td>
+            <td><span class="tag source">本场弹幕</span><span class="tag excluded">旁场排除</span>缺少 FlyQuest / EF 同句绑定，且与 MongolZ–Astralis 等旁场语境连续。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>地图判断边界</strong>
+      <p><span class="tag source">本场弹幕</span>“阿努比斯”只能视为本窗口最强地图候选；<span class="tag prior">历史画像</span>“老 EF 无敌”不能证明当前 EF 强图，也没有对应时间、版本或当前五人验证。</p>
+      <p><span class="tag pending">数据缺口</span>无官方 window / 地图 API 交叉源，无 BLAST 官方房补证，故本段不产生可执行 BP 锚点。</p>
+    </div>
+  </section>
+  <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">FlyQuest</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">50%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">Eternal Fire</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">50%</span></div><div class="note">显式胜负弹幕仅 2 条（样本较少，< 阈值 3），按实际比例展示，随弹幕更新。</div><div class="note" data-sit-ts="1796038464" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 19:34:24（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">FlyQuest</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">jks</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">9.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">INS</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">7.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Vexite</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">nettik</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">aliStair</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">Eternal Fire</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">soulfly</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MisteM</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">jottAAA</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Kvem</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">regali</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 阿努比斯</div><div class="note" data-rat-ts="1796038464" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 19:34:24（北京时间）</div><!-- SITUATION:RATINGS:END --></div>
+  <section class="card" id="direction">
+    <h2><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+    <p class="lead">
+      <span class="tag prior">规则层叙事</span>全窗 6,290 条、2,311 名用户；narrative 为正面 202 / 负面 96 / 净 +106。五段情绪均为正面，但净差从 18:34 段的 +31 收敛至 19:18 段的 +8，分歧在局末上升。19:13（360 条）与 19:27（304 条）的密度峰值样本分别落在主播话题与“法尔孔”等旁场内容，不能直接翻译为本场胜负共识。
+    </p>
+    <div class="stat-row">
+      <div class="stat"><b>120</b><span>直接绑定本场弹幕</span></div>
+      <div class="stat"><b>93</b><span>直接绑定用户</span></div>
+      <div class="stat"><b>76 / 49</b><span>FlyQuest / EF 提及行</span></div>
+      <div class="stat"><b>40 / 40</b><span>中性候选已二次判定</span></div>
+    </div>
+    <h3>正锚点 · 看好谁赢</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>对象</th><th>锚点与依据</th><th>时间 / 样本</th><th>验证</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FlyQuest</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>“fly冲”“绿叶必胜不用急”“说了绿叶必胜”“漂亮 绿叶 牛逼”“绿叶稳赢”等持续正向；依据以观众助威和回合即时反馈为主，缺少经济、地图胜率等战术解释。</td>
+            <td>19:17–19:27（北京）；句式归因 27 条 / 19 名用户；CSBOY 官方与 Mo 均出现正向样本</td>
+            <td>FlyQuest 方向正锚成立，置信“弹幕口径·待官方”；G3 结算回填前不判应验。</td>
+          </tr>
+          <tr>
+            <td><strong>jks（FlyQuest）</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>“jks！”“jks还是这么帅”先给选手正反馈；但 19:25–19:26 又出现“JKS送了两把”“现在很软”，是同向锚点内的反转。</td>
+            <td>19:16–19:26（北京）；官方房为主，单路集中</td>
+            <td>选手正锚减弱，置信“单源待验证”；不单独作为 FlyQuest 胜向依据。</td>
+          </tr>
+          <tr>
+            <td><strong>EF × 阿努比斯（弱）</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag prior">历史画像·本场口述</span>“EF 不是 Anubis 无敌的么”；同一分钟又被“那是老 EF”校正，属于历史强图印象而非当前五人背书。</td>
+            <td>19:14:28–19:15:06（北京）；官方房 2 条有效语义，Mo 仅有“变警图”侧写</td>
+            <td>弱正锚，地图本身仍待官方；置信“弹幕口径·待官方”。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>负锚点 · 看衰谁输</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>对象</th><th>锚点与依据</th><th>时间 / 样本</th><th>验证</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>jottAAA / EF</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>“jota真的fw”“会架枪吗”“两把都犯病”“关键时候掉链子”“怪不得被踢”等形成集中负锚；指向 EF 关键回合执行与选手稳定性。</td>
+            <td>19:23:21–19:23:57（北京）；13 条负向语义、13 名用户；CSBOY 官方房单路集中</td>
+            <td>EF 方向负锚成立但为“单源待验证”；G3 结算与选手数据回填前不判应验。</td>
+          </tr>
+          <tr>
+            <td><strong>EF（团队层）</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>“太浪了这EF”“ef就不配赢”“ef回家吧”“永恒之火能加”“这永恒之火自己浪输了”等；依据集中在局末纪律与终结能力。</td>
+            <td>19:16–19:29（北京）；与 jottAAA 聚焦段部分重叠，不能当作独立新增证据</td>
+            <td>团队负锚置信“弹幕口径·待官方”，不作赛果。</td>
+          </tr>
+          <tr>
+            <td><strong>FlyQuest（短暂负向）</strong></td>
+            <td><span class="tag source">本场弹幕</span><span class="tag model">模型二次判定</span>19:14 出现“绿叶看着哪里会玩”“绿叶快走吧”；19:24–19:26 又担忧“经济亏麻”“eco 掉四把枪”“还是浪”。这是短期失误锚，不是整局主共识。</td>
+            <td>19:14、19:24–19:26（北京）；前后均有 FlyQuest 正向声音对冲</td>
+            <td>分歧锚；验证待定，不能覆盖局末 FlyQuest 正锚。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="subcard emphasis">
+        <span class="label">群体共识</span>
+        <p class="empty-title ok-text">偏向 FlyQuest，但置信有限</p>
+        <p class="small"><strong>对象化样本：</strong>120 条 / 93 名用户；FlyQuest 76 条，EF 49 条，交集 5 条。<span class="tag source">本场弹幕</span></p>
+        <p class="small"><strong>句式二次判定：</strong>FlyQuest 正向/助威 27 条 / 19 人，负向/担忧 13 条 / 11 人；EF 正向 7 条 / 7 人，负向 21 条 / 21 人。计数是媒体层聚合，不等于独立事件数。</p>
+        <p class="small muted"><span class="tag pending">置信限制</span>FlyQuest 76 条中 63 条来自 CSBOY 官方房；第二路仅 13 条，不能写“多源强确认”。</p>
+      </div>
+      <div class="subcard">
+        <span class="label">主要分歧</span>
+        <p class="empty-title">FlyQuest 先被质疑，后被正锚覆盖</p>
+        <p class="small"><span class="tag source">本场弹幕</span>19:14 出现 FlyQuest 看衰，19:16–19:23 转为集中助威；19:24–19:26 又担心经济与纪律，19:27 后再次出现“稳赢 / 很强”等声音。</p>
+        <p class="small"><span class="tag model">模型二次判定</span>这不是一边倒共识，更像“关键回合后的情绪反转”。方向偏 FlyQuest，置信定为“弹幕口径·待官方”。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>灰信号条件预测</strong>
+      <p><span class="tag source">本场弹幕</span><span class="tag ok">今日无灰信号</span>没有一条灰词同时绑定 FlyQuest、EF、双方选手或可识别 G3 回合，故不生成“若兑现则指向某边不利”的条件链。</p>
+      <p class="small">规则层 13 条灰词命中主要在 18:34–19:03 的旁场、买枪经济或主播玩梗；19:27:26“这不就故意不想赢？”缺少队伍对象且邻近 PV/NAVI 切换，19:27:55“马大手操控”明确指向主播。全部只作排除审计，不作本场风险等级。</p>
+    </div>
+    <details>
+      <summary>展开 40 条 neutral_salvage 逐条二次判定（北京时间）</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>时间</th><th>候选弹幕</th><th>模型二次判定</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>19:26</td><td>navi</td><td>纯点名，不纳入本场。</td></tr>
+            <tr><td>2</td><td>18:44</td><td>液体</td><td>纯点名，不纳入本场。</td></tr>
+            <tr><td>3</td><td>19:26</td><td>NAVI</td><td>纯点名，不纳入本场。</td></tr>
+            <tr><td>4</td><td>19:02</td><td>蒙古剑圣</td><td>旁队绰号/玩梗；即使带褒义也只归 MongolZ，不纳入本场。</td></tr>
+            <tr><td>5</td><td>18:55</td><td>哪个流是navi</td><td>找直播间问句，无比赛情绪。</td></tr>
+            <tr><td>6</td><td>18:57</td><td>蒙古就打野人一拳 玩思路玩不明白的</td><td>负向评价 MongolZ“只靠火力、思路不足”；旁场，不纳入本场。</td></tr>
+            <tr><td>7</td><td>19:13</td><td>jott是不是老永恒之火的</td><td>EF 选手身份问句，无胜负情绪；只用于第 1 段对象归属。</td></tr>
+            <tr><td>8</td><td>18:41</td><td>蒙古输了是不是回家了，西哥</td><td>旁场出局问句，无本场对象。</td></tr>
+            <tr><td>9</td><td>19:26</td><td>绿龙</td><td>纯队名点名，不纳入本场。</td></tr>
+            <tr><td>10</td><td>18:46</td><td>天禄＞a队＞蒙古，所以天禄＞蒙古</td><td>旁队强弱比较，不纳入本场。</td></tr>
+            <tr><td>11</td><td>18:52</td><td>还要你910怎么杀才能赢啊 蒙古</td><td>对 MongolZ 的 frustration/负向表达；旁场，不纳入本场。</td></tr>
+            <tr><td>12</td><td>18:57</td><td>马西西目前战绩，把鸡哥送走，FaZe沉没，LVG解散</td><td>旁队组织评价，不纳入本场。</td></tr>
+            <tr><td>13</td><td>19:07</td><td>绿龙适合打蒙古战术吗</td><td>旁场战术问句，无本场方向。</td></tr>
+            <tr><td>14</td><td>19:15</td><td>蒙古图三是什么</td><td>旁场地图查询，不纳入本场。</td></tr>
+            <tr><td>15</td><td>18:40</td><td>蒙古开了</td><td>直播状态描述，无褒贬。</td></tr>
+            <tr><td>16</td><td>18:44</td><td>液体有毒</td><td>负向评价 Liquid；旁队，不纳入本场。</td></tr>
+            <tr><td>17</td><td>19:02</td><td>蒙古刀哥</td><td>旁队绰号/玩梗，方向不明。</td></tr>
+            <tr><td>18</td><td>19:09</td><td>中年donk</td><td>选手绰号/玩梗，不绑定本场。</td></tr>
+            <tr><td>19</td><td>19:12</td><td>simple senzu 小胖去faze跟总监 寒王一块得了</td><td>转会假设，不构成本场赛况或情绪。</td></tr>
+            <tr><td>20</td><td>19:00</td><td>但是叉车蒙古真的能打吗？</td><td>质疑 MongolZ 的 Cache 图；旁场，不纳入本场。</td></tr>
+            <tr><td>21</td><td>18:37</td><td>蒙古铁骑蒙古铁骑</td><td>有正向口号感，但对象为 MongolZ；不纳入本场。</td></tr>
+            <tr><td>22</td><td>18:44</td><td>蒙古在干嘛</td><td>对 MongolZ 的疑惑/负向情绪；旁场，不纳入本场。</td></tr>
+            <tr><td>23</td><td>18:44</td><td>液体本质彩笔</td><td>负向评价 Liquid；旁队，不纳入本场。</td></tr>
+            <tr><td>24</td><td>19:02</td><td>蒙古刀郎</td><td>旁队绰号/玩梗，方向不明。</td></tr>
+            <tr><td>25</td><td>19:03</td><td>蒙古西征</td><td>玩梗，无稳定褒贬方向。</td></tr>
+            <tr><td>26</td><td>19:03</td><td>蒙古铁骑荡平欧洲</td><td>对 MongolZ 的夸张正向玩梗；旁场，不纳入本场。</td></tr>
+            <tr><td>27</td><td>19:04</td><td>西征不完全，就是完全不西征，蒙古依旧有执念啊</td><td>玩梗/叙事复述，无本场方向。</td></tr>
+            <tr><td>28</td><td>19:04</td><td>zywoo</td><td>纯选手点名，不纳入本场。</td></tr>
+            <tr><td>29</td><td>19:07</td><td>蒙古当年要不是决赛碰到的是蜜蜂，就是major冠军了！！！</td><td>对 MongolZ 的历史正向假设；旁场，不纳入本场。</td></tr>
+            <tr><td>30</td><td>19:08</td><td>蒙古图三叉车</td><td>旁场地图信息，不纳入本场。</td></tr>
+            <tr><td>31</td><td>19:15</td><td>蒙古图三谁选边</td><td>旁场程序性问句，无胜负方向。</td></tr>
+            <tr><td>32</td><td>19:20</td><td>老DONK</td><td>选手绰号/玩梗，不绑定本场。</td></tr>
+            <tr><td>33</td><td>19:20</td><td>donk</td><td>纯选手点名，不纳入本场。</td></tr>
+            <tr><td>34</td><td>18:40</td><td>太有手法了，蒙古真没招</td><td>混合评价：一方手法强、MongolZ 无解；旁场，不纳入本场。</td></tr>
+            <tr><td>35</td><td>18:44</td><td>w哦说真的，蒙古能赢全靠战术，火力一点没有</td><td>对 MongolZ 的混合评价：战术正、火力负；旁场，不纳入本场。</td></tr>
+            <tr><td>36</td><td>18:44</td><td>液体打的太神经了</td><td>负向评价 Liquid；旁队，不纳入本场。</td></tr>
+            <tr><td>37</td><td>18:44</td><td>蒙古人傻了 我竟然刚不过你们</td><td>对枪法对抗的混合评价，对象为旁场，不纳入本场。</td></tr>
+            <tr><td>38</td><td>18:45</td><td>小夫太年轻, 带不动液体</td><td>对 Liquid 选手的负向评价；旁场，不纳入本场。</td></tr>
+            <tr><td>39</td><td>18:45</td><td>还真是 以前蒙古队大哥</td><td>历史身份复述，无当前褒贬。</td></tr>
+            <tr><td>40</td><td>18:48</td><td>这蒙古，我真无语了</td><td>对 MongolZ 的负向 frustration；旁场，不纳入本场。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="small">
+      <span class="tag model">中性候选结论</span>40 条逐条复核后，0 条新增为 FlyQuest–EF 的方向信号；第 7 条只保留为 EF 选手身份线索。真实褒贬仍主要指向 MongolZ、Liquid、NAVI 等旁场，严禁硬套给本场。
+    </p>
+  </section>
+  <section class="card" id="gray">
+    <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+    <div class="callout">
+      <strong class="ok-text">今日无灰信号</strong>
+      <p><span class="tag source">本场弹幕</span><span class="tag ok">风险等级：N/A</span>没有任何灰词同时指向 FlyQuest、EF、双方选手与可识别 G3 回合。因此不写“故意送”“买了”“剧本”等实锤式结论，也不形成条件方向。</p>
+      <p><span class="tag pending">规则层审计</span>JSON 记录 13 条灰词命中；逐条上下文复核后，0 条可归因本场。以下列表仅说明排除理由，不是对任何队伍或选手的指控。</p>
+    </div>
+    <details open>
+      <summary>13 条灰词命中：对象归因审计（北京时间）</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>时间</th><th>规则命中</th><th>上下文判读</th><th>处置 / 风险等级</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>18:34:10</td><td>马大手去把V社买了</td><td>主播/收购玩梗，无比赛对象。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:35:15</td><td>买了多少 那么急</td><td>指向主播互动/泛化情绪，无队伍绑定。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:45:56</td><td>买了沙鹰的，也不算纯e</td><td>游戏内买枪经济描述，不是操控质疑。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:53:02</td><td>这样故意送</td><td>当时语境为 A 队–MongolZ 等旁场，未见 FlyQuest / EF。</td><td><span class="tag excluded">旁场排除</span> N/A</td></tr>
+            <tr><td>18:53:19</td><td>这三分纯故意送的</td><td>旁场回合连续丢分后的观众质疑，对象非本场。</td><td><span class="tag excluded">旁场排除</span> N/A</td></tr>
+            <tr><td>18:53:49</td><td>买了买了</td><td>无对象、无回合，属于弹幕玩梗。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:56:25</td><td>买了</td><td>孤立短语，无队伍/选手/回合。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:56:33</td><td>买了吧</td><td>孤立反问，无比赛对象。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+            <tr><td>18:59:39</td><td>a队故意点的蒙古强图</td><td>旁场 BP 阴谋论式评价，不指向本场。</td><td><span class="tag excluded">旁场排除</span> N/A</td></tr>
+            <tr><td>18:59:43</td><td>a队故意点的蒙古强图</td><td>同一句重复，仍为旁场对象。</td><td><span class="tag excluded">旁场排除</span> N/A</td></tr>
+            <tr><td>19:03:13</td><td>布里茨就是故意，刀了个软骨头</td><td>旁场选手行为评价，未绑定 EF / FlyQuest。</td><td><span class="tag excluded">旁场排除</span> N/A</td></tr>
+            <tr><td>19:27:26</td><td>这不就故意不想赢？</td><td>缺少队伍/选手对象；邻近上下文同时出现 PV、NAVI 与切台讨论，无法归因本场。</td><td><span class="tag excluded">对象不明·排除</span> N/A</td></tr>
+            <tr><td>19:27:55</td><td>马大手操控</td><td>指向主播“马西西/马大手”，不是战队或选手。</td><td><span class="tag excluded">排除</span> N/A</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="small">
+      <span class="tag source">本场弹幕</span><span class="tag risk">观众质疑纪律</span>页面保留“观众质疑，非结论”的语义边界：单条灰词不能证明假赛、放水或剧本，也不能单独推导交易方向。若后续出现明确绑定本场选手与回合的新灰信号，只作风险提示和盘口对照，须等待官方/结算与多源复核。
+    </p>
+  </section>
+  <div class="footer">
+    数据源：<code>data/intel_slices/cs2-fly-ef1-2026-11-30_g3_end.jsonl</code> ·
+    <code>runtime/vps_intel/cs2-fly-ef1-2026-11-30_g3_end_intel.json</code><br>
+    本页为 G3 局末/局间快照；比赛结果、地图确认与阵容归属仍需官方结算回填。
+  </div>
+</main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
