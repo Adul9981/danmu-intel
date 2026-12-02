@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOUZ vs FUT Esports｜整场弹幕情报页｜2026-12-02</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #d2d2d7;
+      --soft: #f0f0f2;
+      --accent: #0071e3;
+      --accent-soft: #e8f2ff;
+      --warn-soft: #f7f2e8;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .page {
+      width: min(1080px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+    .hero,
+    section,
+    footer {
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 36px rgba(0, 0, 0, 0.035);
+    }
+    .hero {
+      padding: clamp(24px, 5vw, 44px);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -120px;
+      top: -140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 113, 227, 0.13), transparent 68%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 13px 0 0;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .chips,
+    .sources,
+    .timeline-labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chips { margin-top: 20px; }
+    .chip,
+    .src,
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 27px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .chip {
+      background: var(--soft);
+      color: #3a3a3c;
+    }
+    .chip.primary,
+    .src {
+      background: var(--accent-soft);
+      color: #0057ad;
+    }
+    .chip.pending,
+    .src.context {
+      background: var(--warn-soft);
+      color: #71501f;
+    }
+    .src.market {
+      background: #eef0f3;
+      color: #4b4b50;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .meta {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .meta span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .meta strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(20px, 4vw, 32px);
+      scroll-margin-top: 16px;
+    }
+    h2 {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 0 0 18px;
+      font-size: clamp(22px, 3vw, 29px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+    h2 .no {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 23px 0 10px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    h4 {
+      margin: 0 0 7px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    p { margin: 9px 0; }
+    .lead { font-size: 16px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .note {
+      margin: 15px 0;
+      padding: 14px 16px;
+      border: 1px solid #cfe3f8;
+      border-radius: 15px;
+      background: #f6faff;
+      color: #2d3b4b;
+    }
+    .inject-placeholder {
+      min-height: 118px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      border: 1px dashed #b8b8bf;
+      border-radius: 17px;
+      background: #fafafa;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-top: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 13px;
+    }
+    th,
+    td {
+      padding: 12px 13px;
+      border-bottom: 1px solid #e5e5e7;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fafafa;
+      color: #4b4b50;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+    .step {
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--soft);
+    }
+    .step time {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .step strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+    }
+    .signals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .signal {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .signal.positive { border-top: 3px solid var(--accent); }
+    .signal.negative { border-top: 3px solid #77777d; }
+    .signal p { margin: 8px 0; }
+    .signal .sources { margin-top: 11px; }
+    .stat-band {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat {
+      padding: 15px;
+      border-radius: 15px;
+      background: var(--soft);
+    }
+    .stat strong {
+      display: block;
+      font-size: 23px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    details {
+      margin-top: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fcfcfd;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 15px 17px;
+      font-weight: 700;
+      user-select: none;
+    }
+    details .detail-body {
+      padding: 0 17px 17px;
+      border-top: 1px solid #e5e5e7;
+    }
+    details table {
+      min-width: 680px;
+      font-size: 12px;
+    }
+    details th,
+    details td { padding: 9px 10px; }
+    .gray-list {
+      display: grid;
+      gap: 12px;
+    }
+    .gray {
+      padding: 17px;
+      border-radius: 16px;
+      background: #fbfaf7;
+      border: 1px solid #e7dfd0;
+    }
+    .gray .risk {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eee5d4;
+      color: #694b18;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .rule {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer {
+      margin-top: 16px;
+      padding: 18px 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (max-width: 800px) {
+      .meta-grid,
+      .signals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 18px, 1080px);
+        padding-top: 9px;
+      }
+      .hero,
+      section { border-radius: 18px; }
+      .meta-grid,
+      .signals,
+      .stat-band { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr; }
+      h2 { align-items: flex-start; }
+      .chip,
+      .src { white-space: normal; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a><a href="../subscribe.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">订阅</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">MOUZ-FUT Esports 2026-12-02</b></div>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Danmu Intel · CS2 · Series Review</p>
+      <h1>MOUZ vs FUT Esports</h1>
+      <p class="subtitle">
+        PGL Major Singapore 2026 · Stage 3 · BO3 · FINAL｜系列复盘｜SERIES-REVIEW<br>
+        slug: cs2-mouz-fut-2026-12-01
+      </p>
+      <div class="chips" aria-label="页面状态">
+        <span class="chip primary">系列已结束</span>
+        <span class="chip pending">结果待官方核对</span>
+        <span class="chip">弹幕方向与市场方向同向</span>
+        <span class="chip">所有时间均为北京时间</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta">
+          <span>数据窗口</span>
+          <strong>2026-12-02 15:15–17:15<br><span class="muted small">（UTC 07:15–09:15）</span></strong>
+        </div>
+        <div class="meta">
+          <span>弹幕采集截止</span>
+          <strong>17:15（北京）</strong>
+        </div>
+        <div class="meta">
+          <span>完整切片</span>
+          <strong>22,403 条 · 6,128 人<br><span class="muted small">185.8 条/分钟</span></strong>
+        </div>
+        <div class="meta">
+          <span>本场核心源</span>
+          <strong>CSBOY-Mo · 4,367 条<br><span class="muted small">914 条直接点名两队 / 415 人</span></strong>
+        </div>
+      </div>
+    </header>
+    <section id="bp">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="lead">
+        本系列弹幕主要指向两张地图候选：G1 为 <strong>Ancient（遗迹）</strong>，G2 为
+        <strong>Mirage（荒漠迷城）</strong>。完整 Veto 顺序、Ban/Pick 责任与选边未形成可审计链路，
+        以下均标“弹幕口径·待官方”，不把讨论写成实际选图事实。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>地图 / 队伍</th>
+              <th>弹幕口径</th>
+              <th>北京时间证据</th>
+              <th>验证状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>G1 · Ancient（遗迹）</strong><br><span class="muted">FUT × Ancient</span></td>
+              <td>FUT 被描述为“最强图”，并出现“历史战绩 10-2”的观众口径；没有日期、赛事、对手与统计窗口。</td>
+              <td>15:18 首条“最强图”评价；15:35:20 出现“10-2”说法。</td>
+              <td><span class="src">本场弹幕</span> 单源待验证；<span class="src context">弹幕口径·待官方</span></td>
+            </tr>
+            <tr>
+              <td><strong>G1 · Ancient（遗迹）</strong><br><span class="muted">MOUZ × Ancient</span></td>
+              <td>MOUZ 被集中评价为“菜 / 这张图弱”，属于本图现场观感，不是地图胜率事实。</td>
+              <td>15:41:32、15:45:44 集中出现负向评价。</td>
+              <td><span class="src">本场弹幕</span> 方向明确；<span class="src context">待官方结果核验</span></td>
+            </tr>
+            <tr>
+              <td><strong>G2 · Mirage（荒漠迷城）</strong><br><span class="muted">MOUZ × Mirage</span></td>
+              <td>早段被描述为 MOUZ“王图 / 世一图 / 随便打 FUT”，形成短暂的正向地图预期。</td>
+              <td>16:04:47–16:06:11 集中出现。</td>
+              <td><span class="src">本场弹幕</span> 小样本；后被比赛执行表现反证。</td>
+            </tr>
+            <tr>
+              <td><strong>G2 · Mirage（荒漠迷城）</strong><br><span class="muted">FUT × Mirage</span></td>
+              <td>中后段转而集中称 FUT“绝活图 / 最强图 / 世界第一”，盖过早段 MOUZ 强图叙事。</td>
+              <td>16:18–16:31、17:04–17:05 两段集中出现。</td>
+              <td><span class="src">本场弹幕</span> 方向偏 FUT；<span class="src context">地图与 Veto 待官方</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>地图禁选链：</strong>样本不足。“地图出来了吗 / 选图是什么”反复出现；
+        Cache、Dust2 仅有“为何不选”的猜测，不能确认进入图池或已被选择。
+        <span class="src">本场弹幕</span>
+        <span class="src context">Veto 缺口</span>
+      </div>
+      <p>
+        <strong>BP 后战绩情报：</strong>无战绩情报提及。仅捕获 FUT×Ancient “10-2”一条不可审计的观众口径；
+        FUT×Mirage 的“世界第一 / 最强图”均为定性印象，不升级为历史胜率事实。
+        <span class="src">本场弹幕</span>
+        <span class="src market">盘口不补造历史战绩</span>
+      </p>
+    </section>
+    <section id="situation">
+      <h2><span class="no">2</span>比赛局势（系统注入，本段不写）</h2>
+      <div class="inject-placeholder">
+        本段由规则层系统注入两队胜率与虎扑队员评分。<br>
+        Codex 整场复盘页不代写此栏，避免覆盖结构化结果。
+      </div>
+    </section>
+    <section id="direction">
+      <h2><span class="no">3</span>方向性情报板（正锚×负锚×共识×灰信号条件预测）</h2>
+      <h3>群体共识 · narrative 主线</h3>
+      <p>
+        规则层整窗叙事为<strong>正向 865 / 负向 702 / 净 +163</strong>：
+        15:15 与 15:39 段偏正，16:03 与 16:27 段转负，16:51 段重新回正。
+        该曲线来自完整切片，含 CSBOY-Official 房 Spirit、donk 等邻场讨论，只作房间热度与情绪背景，
+        <strong>不换算为本场胜负票</strong>。
+        <span class="src context">规则层 narrative · 含邻场噪声</span>
+      </p>
+      <div class="timeline" aria-label="narrative 时间线">
+        <div class="step"><time>15:15 段</time><strong>正 164 / 负 98</strong><span class="muted small">净 +66</span></div>
+        <div class="step"><time>15:39 段</time><strong>正 227 / 负 142</strong><span class="muted small">净 +85</span></div>
+        <div class="step"><time>16:03 段</time><strong>正 73 / 负 86</strong><span class="muted small">净 −13</span></div>
+        <div class="step"><time>16:27 段</time><strong>正 177 / 负 219</strong><span class="muted small">净 −42</span></div>
+        <div class="step"><time>16:51 段</time><strong>正 224 / 负 157</strong><span class="muted small">净 +67</span></div>
+      </div>
+      <p class="lead">
+        本场主线是“<strong>早段 FUT 克制叙事 → 中段 MOUZ 失误集中 → G2 末段 FUT 火力与 MOUZ 防守崩解主导</strong>”。
+        MOUZ 在 G2 Mirage 早段获得强图支持，但对局推进后迅速被“枪软、守不住、关键点位失守”等现场评价覆盖；
+        FUT 的防守/协同弱点始终作为少数分歧存在，却未成为终段主叙事。
+        <span class="src">本场弹幕</span><span class="src">前局弹幕</span>
+      </p>
+      <div class="stat-band">
+        <div class="stat"><strong>914</strong><span>核心房直接点名两队</span></div>
+        <div class="stat"><strong>415</strong><span>相关弹幕活跃用户</span></div>
+        <div class="stat"><strong>1 个</strong><span>本场核心直播房；跨平台确认不足</span></div>
+      </div>
+      <div class="signals">
+        <article class="signal positive">
+          <h4>正锚点 · FUT Esports｜克制叙事 × 枪法与补枪</h4>
+          <p><strong>对象：</strong>FUT Esports。</p>
+          <p><strong>依据：</strong>“FUT 风格克制 MOUZ / 打 MOUZ 有一手”贯穿 G1；G2 又集中出现“准、枪硬、补枪快、进攻更强”。</p>
+          <p><strong>时间：</strong>15:15–15:59；16:19–17:10（北京）。</p>
+          <p><strong>验证：</strong>Polymarket G1、G2 Winner 方向均指向 FUT，与本场主叙事同向；系列最终结果仍待官方核对。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src">前局弹幕</span><span class="src market">盘口方向</span><span class="src context">官方待核</span></div>
+        </article>
+        <article class="signal positive">
+          <h4>正锚点 · MOUZ｜G2 Mirage 历史强图预期</h4>
+          <p><strong>对象：</strong>MOUZ × Mirage（荒漠迷城）。</p>
+          <p><strong>依据：</strong>早段出现“王图 / 世一图 / 随便打 FUT”等历史图池口径。</p>
+          <p><strong>时间：</strong>16:04:47–16:06:11（北京）。</p>
+          <p><strong>验证：</strong>未兑现。16:25 后 MOUZ 防守与枪法负评快速增加，终段强图叙事反而转向 FUT。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">小样本 · 已遭反向证据覆盖</span></div>
+        </article>
+        <article class="signal negative">
+          <h4>负锚点 · MOUZ｜失误、执行与防守崩解</h4>
+          <p><strong>对象：</strong>MOUZ。</p>
+          <p><strong>依据：</strong>G1 集中批评 PR/torzsi 失误与“只剩 Spinx”；G2 升级为人数优势送回合、关键点位不守与自选图防守失守。</p>
+          <p><strong>时间：</strong>15:41–17:08（北京）。</p>
+          <p><strong>验证：</strong>与两小局市场方向一致；精确比分仍待官方回填。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src market">市场方向部分应验</span><span class="src context">官方待核</span></div>
+        </article>
+        <article class="signal negative">
+          <h4>负锚点 · FUT Esports｜防守与协同弱项</h4>
+          <p><strong>对象：</strong>FUT Esports。</p>
+          <p><strong>依据：</strong>赛前至 G1 中段出现“第二阶段防守有问题 / 火力没问题、协同有问题”；G1 末段又出现“防守弱、可能图三”的反向声音。</p>
+          <p><strong>时间：</strong>15:16、15:47–15:58、16:43（北京）。</p>
+          <p><strong>验证：</strong>未构成系列反转，但在 G2 中段形成真实分歧，不能把“偏 FUT”写成零分歧。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">分歧信号 · 条件风险</span></div>
+        </article>
+      </div>
+      <h3>群体共识 · 分歧与样本量</h3>
+      <p>
+        <strong>主倾向：偏 FUT、看衰 MOUZ。</strong>G1 的“克制 + 枪硬”叙事延续到 G2；
+        G2 末段“FUT 赢下本图 / MOUZ 防守失守”的表达明显收敛，形成系列赛终段主声量。
+        <span class="src">本场弹幕</span>
+      </p>
+      <p>
+        <strong>核心分歧：</strong>FUT 防守与协同弱、MOUZ 可能“让一追二”；以及 G2 早段 MOUZ Mirage
+        强图预期与中后段现场表现冲突。反向声音存在，但没有成为终段主流。
+        <span class="src">本场弹幕</span><span class="src context">分歧保留</span>
+      </p>
+      <p>
+        <strong>样本边界：</strong>核心房直接点名两队 914 条 / 415 人，包含重复发言、玩梗、比分猜测与图池提问，
+        不是互斥胜率票；实际只有虎牙 CSBOY-Mo 一个核心房，BLAST 官方房及其他跨平台源未见于切片，最高置信为单源待验证。
+        <span class="src">本场弹幕</span><span class="src context">来源缺口</span>
+      </p>
+      <details>
+        <summary>neutral_salvage 40 条逐条二次判定（纳入 5 / 排除 35）</summary>
+        <div class="detail-body">
+          <p class="muted">
+            判定原则：只有能明确归属 MOUZ–FUT 且含真实情绪或方向的内容才纳入；纯对象名、其他比赛、
+            选手闲聊、表情和玩梗不纳入。以下内容为中文意译或摘要，不展示用户身份与完整弹幕流。
+            <span class="src">模型二次判定</span>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>北京时间</th><th>候选摘要</th><th>二次判定</th><th>去向</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>01</td><td>15:21</td><td>“老鼠”对象名</td><td>仅实体提及，无稳定情绪</td><td>不纳入</td></tr>
+                <tr><td>02</td><td>16:19</td><td>“绿龙”</td><td>Spirit 语境</td><td>不纳入</td></tr>
+                <tr><td>03</td><td>15:54</td><td>donk 尚未到巅峰</td><td>其他比赛 / 选手评价</td><td>不纳入</td></tr>
+                <tr><td>04</td><td>15:23</td><td>donk 老了</td><td>其他比赛 / 选手评价</td><td>不纳入</td></tr>
+                <tr><td>05</td><td>16:34</td><td>FaZe 应援</td><td>其他队伍</td><td>不纳入</td></tr>
+                <tr><td>06</td><td>16:49</td><td>donk 女友处理礼物</td><td>选手闲聊</td><td>不纳入</td></tr>
+                <tr><td>07</td><td>15:50</td><td>donk 状态与载物比较</td><td>其他比赛 / 选手争论</td><td>不纳入</td></tr>
+                <tr><td>08</td><td>16:27</td><td>donk 也干了</td><td>对象与语境不完整</td><td>不纳入</td></tr>
+                <tr><td>09</td><td>15:41</td><td>MOUZ 没了</td><td><strong>明确看衰 MOUZ</strong></td><td><span class="src">纳入负锚</span></td></tr>
+                <tr><td>10</td><td>15:33</td><td>关于刷 donk 的玩笑</td><td>玩梗 / 无本场情绪</td><td>不纳入</td></tr>
+                <tr><td>11</td><td>15:50</td><td>donk 战绩数据受损</td><td>其他比赛 / 选手评价</td><td>不纳入</td></tr>
+                <tr><td>12</td><td>16:57</td><td>NAVI</td><td>其他队伍</td><td>不纳入</td></tr>
+                <tr><td>13</td><td>15:27</td><td>Team Spirit</td><td>其他队伍</td><td>不纳入</td></tr>
+                <tr><td>14</td><td>15:37</td><td>donk 训练与女友</td><td>选手闲聊</td><td>不纳入</td></tr>
+                <tr><td>15</td><td>16:34</td><td>FaZe 应援</td><td>其他队伍</td><td>不纳入</td></tr>
+                <tr><td>16</td><td>15:48</td><td>点名 Spirit 击杀最低者</td><td>其他比赛</td><td>不纳入</td></tr>
+                <tr><td>17</td><td>15:56</td><td>选 MOUZ 3-0 是“神人”</td><td><strong>讽刺性看衰 MOUZ 系列前景</strong></td><td><span class="src">纳入负锚</span></td></tr>
+                <tr><td>18</td><td>17:06</td><td>Vitality</td><td>其他队伍</td><td>不纳入</td></tr>
+                <tr><td>19</td><td>15:40</td><td>donk 对象名</td><td>仅实体提及</td><td>不纳入</td></tr>
+                <tr><td>20</td><td>16:27</td><td>donk 与海参争 TOP</td><td>其他选手</td><td>不纳入</td></tr>
+                <tr><td>21</td><td>15:38</td><td>donk 只会打经济局</td><td>其他比赛评价</td><td>不纳入</td></tr>
+                <tr><td>22</td><td>15:42</td><td>donk 靠运气偷 TOP1</td><td>其他比赛评价</td><td>不纳入</td></tr>
+                <tr><td>23</td><td>15:46</td><td>MOUZ 被打爆</td><td><strong>明确看衰 MOUZ</strong></td><td><span class="src">纳入负锚</span></td></tr>
+                <tr><td>24</td><td>15:48</td><td>donk 诗人</td><td>玩梗</td><td>不纳入</td></tr>
+                <tr><td>25</td><td>15:54</td><td>FUT 打 MOUZ“老霸道”</td><td><strong>明确看好 FUT</strong></td><td><span class="src">纳入正锚</span></td></tr>
+                <tr><td>26</td><td>16:24</td><td>donk 无问题、队友问题</td><td>其他比赛 / 选手争论</td><td>不纳入</td></tr>
+                <tr><td>27</td><td>16:47</td><td>donk 与海神比较</td><td>其他选手</td><td>不纳入</td></tr>
+                <tr><td>28</td><td>15:15</td><td>看死鸡哥后又看死 donk</td><td>其他比赛玩梗</td><td>不纳入</td></tr>
+                <tr><td>29</td><td>15:22</td><td>donk 只会打经济局</td><td>其他比赛评价</td><td>不纳入</td></tr>
+                <tr><td>30</td><td>15:35</td><td>donk 应转会</td><td>其他比赛</td><td>不纳入</td></tr>
+                <tr><td>31</td><td>15:46</td><td>niko play</td><td>对象与语境不明</td><td>不纳入</td></tr>
+                <tr><td>32</td><td>15:50</td><td>donk 杀一人后被吹</td><td>其他比赛玩梗</td><td>不纳入</td></tr>
+                <tr><td>33</td><td>15:52</td><td>MOUZ GG、FUT 3-0 选票</td><td><strong>看衰 MOUZ，方向偏 FUT</strong></td><td><span class="src">纳入负锚</span></td></tr>
+                <tr><td>34</td><td>16:00</td><td>讨论 Spirit 下一图</td><td>其他比赛</td><td>不纳入</td></tr>
+                <tr><td>35</td><td>16:00</td><td>TNR 与 donk 数据比较</td><td>其他比赛 / 数据争论</td><td>不纳入</td></tr>
+                <tr><td>36</td><td>16:01</td><td>看 MOUZ 数据</td><td>切换观看对象，无情绪</td><td>不纳入</td></tr>
+                <tr><td>37</td><td>16:29</td><td>假设 donk 没被狙</td><td>其他比赛反事实讨论</td><td>不纳入</td></tr>
+                <tr><td>38</td><td>16:45</td><td>donk 巅峰已过</td><td>其他比赛 / 选手评价</td><td>不纳入</td></tr>
+                <tr><td>39</td><td>16:45</td><td>donk 菜</td><td>其他比赛 / 选手评价</td><td>不纳入</td></tr>
+                <tr><td>40</td><td>16:48</td><td>Spirit 回家</td><td>其他比赛</td><td>不纳入</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <h3>灰信号条件预测</h3>
+      <p>
+        <strong>MOUZ 条件式：</strong>若“故意 / 买自己输”的质疑后续被独立结构异常、盘口偏离或其他来源共同印证，
+        才指向 MOUZ 风险、相对利好 FUT；当前只有单平台集中质疑，不成立。
+        <span class="src">本场弹幕</span><span class="src context">观众质疑·非结论</span>
+      </p>
+      <p>
+        <strong>FUT 条件式：</strong>只有“别放水”一条单人表述；若后续出现重复质疑与盘口异常，才构成 FUT 侧条件风险。
+        当前无后续放大，不纳入胜负方向。
+        <span class="src">本场弹幕</span><span class="src context">单条样本</span>
+      </p>
+    </section>
+    <section id="gray">
+      <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <p class="lead">
+        本场形成 4 组指向明确的低风险质疑与 1 条对象不明表述；无中、高风险。所有内容只作风险标注与盘口对照，
+        不代表假赛、买赛、放水、操控或故意送分结论。
+      </p>
+      <div class="gray-list">
+        <article class="gray">
+          <span class="risk">低风险</span>
+          <h4>MOUZ · “操控比赛 / 买了 600”</h4>
+          <p><strong>观众质疑，非结论。</strong>指向对象：MOUZ。15:33–15:46（北京）出现“操控比赛”与“买了 600 MOUZ”的重复吐槽；
+          主要来自同一账号，重复次数不升级为独立证据。风险等级：低。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">同账号重复</span></div>
+        </article>
+        <article class="gray">
+          <span class="risk">低风险</span>
+          <h4>MOUZ · “俱乐部不干净”</h4>
+          <p><strong>观众质疑，非结论。</strong>指向对象：MOUZ。15:48:31 首次出现，15:49 另一账号复述；
+          属于猜测与情绪放大，没有官方异常、盘口偏离或回合结构证据。风险等级：低。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">单平台 · 集中情绪</span></div>
+        </article>
+        <article class="gray">
+          <span class="risk">低风险</span>
+          <h4>MOUZ · G2 终局“卖自己 / 明着不想赢”</h4>
+          <p><strong>观众质疑，非结论。</strong>指向对象：MOUZ。17:00–17:04（北京）出现“卖了自己输 / 防守故意 / 明着不想赢”等 6 条表达，
+          涉及 2 个账号。语义在防守连续失守后升高，但仍无多源或结构化异常共振。风险等级：低。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src market">市场方向吻合 ≠ 灰信号成立</span><span class="src context">账号集中</span></div>
+        </article>
+        <article class="gray">
+          <span class="risk">低风险</span>
+          <h4>FUT Esports · “别放水”</h4>
+          <p><strong>观众质疑，非结论。</strong>指向对象：FUT Esports。16:37:34（北京）仅出现一条“别放水”的即时发言，
+          没有重复、对象解释或盘口异常，无法形成条件方向。风险等级：低。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">单条样本</span></div>
+        </article>
+        <article class="gray">
+          <span class="risk">对象不明</span>
+          <h4>“感觉弹幕都买了”</h4>
+          <p><strong>观众质疑，非结论。</strong>15:31:19（北京）出现一条，指向弹幕群体或下注情绪，
+          没有唯一队伍指向，不归因 MOUZ 或 FUT。风险等级：低。</p>
+          <div class="sources"><span class="src">本场弹幕</span><span class="src context">对象不明</span></div>
+        </article>
+      </div>
+      <div class="rule">
+        <strong>盘口对照与纪律：</strong>G1、G2 的 Polymarket Winner 方向均指向 FUT，只能说明市场方向与灰信号出现时段的环境一致，
+        不能反推操控或故意输。邻场“剧本 / 庄队 / 作弊”等表述已从本场剔除；不跨场迁移。
+        <span class="src">本场弹幕</span><span class="src market">盘口对照</span><span class="src context">非结论</span>
+      </div>
+    </section>
+    <footer>
+      <strong>数据与时间口径：</strong>页面所有时间均为北京时间（UTC+8），UTC 仅作括号备注。
+      完整切片：<code>/opt/danmu-intel/data/intel_slices/cs2-mouz-fut-2026-12-01.jsonl</code>；
+      规则层情报：<code>/opt/danmu-intel/runtime/vps_intel/cs2-mouz-fut-2026-12-01_intel.json</code>。
+      本页是弹幕情报复盘，不替代官方比分、地图 Veto、赛事公告或 Polymarket 结算文本。
+    </footer>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
