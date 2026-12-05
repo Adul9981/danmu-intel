@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIP vs Vitality · 第 2 小局 局末/局间弹幕情报（G2）</title>
+<style>
+  :root{
+    --bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;
+    --soft:#f8f8fa;--accent:#0071e3;--accent-soft:#e8f2ff;
+    --warn:#a34f00;--warn-bg:#fff4e5;--good:#1d6b3b;--good-bg:#f2fbf5;
+    --bad:#a02d1d;--bad-bg:#fff7f5
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);line-height:1.58;padding:24px 14px 48px;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  .hero,.card{background:var(--card);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.03)}
+  .hero{padding:24px 26px 22px;margin-bottom:18px;border-left:5px solid #ff9f0a}
+  .eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+  h1{font-size:27px;line-height:1.22;letter-spacing:-.025em;margin-bottom:5px}
+  .subtitle{color:var(--sub);font-size:14px;margin-bottom:14px}
+  .badges{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;background:#f2f2f7;color:var(--sub);font-size:12px;font-weight:650}
+  .badge.live{background:var(--warn-bg);color:var(--warn);border:1px solid #ffd2a6}
+  .badge.accent{background:var(--accent-soft);color:var(--accent)}
+  .badge.issue{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .status-note{background:var(--warn-bg);border:1px solid #ffdfb8;color:#6f2d08;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:650;margin-bottom:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
+  .stat{background:var(--soft);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:18px;line-height:1.3;letter-spacing:-.02em}
+  .stat span{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+  .meta{color:var(--sub);font-size:12.5px;line-height:1.75}
+  .card{padding:22px 24px;margin-bottom:18px}
+  h2{display:flex;align-items:center;gap:10px;font-size:19px;line-height:1.35;letter-spacing:-.02em;margin-bottom:15px}
+  h2 .no{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:750}
+  h3{font-size:14px;line-height:1.45;margin:15px 0 7px}
+  p{color:#424245;font-size:14px;margin-bottom:8px}
+  ul{padding-left:19px;margin:6px 0 9px}
+  li{color:#424245;font-size:13.5px;margin:4px 0}
+  .muted{color:var(--sub);font-size:12.5px}
+  .source{display:inline-block;background:#f2f2f7;color:var(--sub);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:650;white-space:nowrap}
+  .source.local{background:var(--accent-soft);color:var(--accent)}
+  .source.rule{background:#eef0ff;color:#4b55b8}
+  .source.market{background:#f1ecff;color:#6541a5}
+  .source.gap{background:var(--warn-bg);color:var(--warn)}
+  .source.review{background:#edf7f0;color:var(--good)}
+  .note{background:#fafafc;border-left:3px solid var(--accent);border-radius:7px;padding:10px 12px;margin:10px 0;color:#515154;font-size:12.5px}
+  .note.risk{border-left-color:#ff9f0a}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{background:var(--soft);border-radius:13px;padding:13px 14px;border:1px solid var(--line)}
+  .box.good{background:var(--good-bg);border-color:#cfebd8}
+  .box.bad{background:var(--bad-bg);border-color:#f4d8d2}
+  .box.warn{background:#fffaf3;border-color:#ffe2bd}
+  .box h3{margin-top:0}
+  .box p:last-child{margin-bottom:0}
+  .narrative{background:#f8fbff;border:1px solid #dceaff;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .narrative strong{color:var(--accent)}
+  .system-slot{border:1px dashed #c7c7cc;background:#fafafc;border-radius:13px;padding:20px;color:var(--sub);font-size:13px;text-align:center}
+  .table-wrap{width:100%;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:9px 0 5px}
+  th{text-align:left;color:var(--sub);font-size:11px;font-weight:650;letter-spacing:.03em;padding:8px 9px 8px 0;border-bottom:1px solid var(--line);vertical-align:bottom}
+  td{padding:10px 9px 10px 0;border-bottom:1px solid #f0f0f2;vertical-align:top;color:#424245}
+  tr:last-child td{border-bottom:0}
+  td:first-child{color:var(--ink);font-weight:650}
+  .empty{color:var(--sub)}
+  details{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  summary{list-style:none;cursor:pointer;padding:10px 13px;background:#fafafc;color:var(--accent);font-size:12.5px;font-weight:650}
+  summary::-webkit-details-marker{display:none}
+  .detail-body{padding:12px 13px;border-top:1px solid var(--line)}
+  footer{color:var(--sub);text-align:center;font-size:11.5px;padding-top:4px}
+  @media(max-width:700px){
+    body{padding:14px 10px 34px}.hero,.card{border-radius:15px}.hero{padding:19px 17px}.card{padding:18px 16px}
+    h1{font-size:22px}h2{font-size:17px;align-items:flex-start}h2 .no{width:26px;height:26px;flex-basis:26px}
+    .stats{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}table{font-size:12.5px}
+  }
+</style>
+</head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a><a href="../subscribe.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">订阅</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">NIP-Vitality 2026-12-05 g2 end</b></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Danmu Intelligence · CS2 · GAME-REVIEW</div>
+    <h1>NIP vs Vitality · 局中弹幕情报快照（G2）</h1>
+    <div class="subtitle">第 2 小局 · G2｜局末/局间（GAME-REVIEW） · 2026-12-05</div>
+    <div class="badges">
+      <span class="badge live">局中 · 非终局，结果待定</span>
+      <span class="badge accent">弹幕口径 · 官方待核对</span>
+      <span class="badge issue">本页只聚焦第 2 小局</span>
+      <span class="badge">时间均为北京时间</span>
+    </div>
+    <div class="status-note">
+      第 2 小局已结束；Polymarket Game 2 Winner 市场结算方向指向 Vitality，官方比分与系列进度仍待核对。本页保留局中快照状态，不把单局市场结算外推为系列终局。
+    </div>
+    <p class="muted">进度仅按弹幕口径：15:39（北京）两路持续出现“GG / 恭喜小蜜蜂 / 轻松晋级”，可判断本图进入局末与局间讨论；未用弹幕单独确认官方比分。</p>
+    <div class="stats">
+      <div class="stat"><b>5,050</b><span>原始弹幕行</span></div>
+      <div class="stat"><b>1,600</b><span>活跃用户</span></div>
+      <div class="stat"><b>111.7</b><span>条/分钟</span></div>
+      <div class="stat"><b>2</b><span>实际采集房间</span></div>
+    </div>
+    <div class="meta">
+      数据窗口：2026-12-05 14:57–15:42（北京；UTC 06:57–07:42）<br>
+      弹幕采集截止：15:42（北京） · 节点：G2｜局末/局间（GAME-REVIEW）<br>
+      实际数据源：虎牙 CSBOY 官方 123321（4,409 条）、CSBOY-Mo 321123（641 条）。<br>
+      预期默认集另含虎牙 BLAST 官方及 KICK 的 eslcs / gaules / esportsworldcup / cs2_maincast；本切片未含这些源，列为数据缺口，不以其他场次或历史画像补造本场信息。<br>
+      Polymarket slug：cs2-nip-vit-2026-12-05
+    </div>
+  </header>
+  <section class="card">
+    <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>对象</th><th>本场弹幕口径</th><th>BP 后战绩情报</th><th>证据与置信</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>第 2 小局地图</td>
+            <td><b>Nuke（核子危机）</b>，弹幕口径·待官方。14:57:53 与 15:00:54 分别由两个虎牙房间直接称“二图核子危机 / 图2nuke”。</td>
+            <td>无量化战绩情报提及；没有可核实的“队伍 × Nuke，X 胜 Y 负”数字。</td>
+            <td>两路均出现 Nuke 名称，但本切片没有完整 veto 顺序或官方 BP 回填。<br><span class="source local">本场弹幕</span> <span class="source gap">官方 BP 待核</span></td>
+          </tr>
+          <tr>
+            <td>地图禁选分歧</td>
+            <td>观众称 <b>Ancient（遗迹）被 ban、NIP 不打 Anubis（阿努比斯）</b>，并把 Nuke 解释为剩余可打图；完整顺序未唯一确认，不能当作实际选图记录。</td>
+            <td>15:32:30 有“小蜜蜂天克 NIP，直接给 NIP 最强图遗迹 ban 掉了”的观众评述，但没有历史比分或胜率数字。</td>
+            <td>15:04:11–15:04:44 集中讨论遗迹、阿努比斯与 Nuke；15:32:30 再次回看禁选。<br><span class="source local">本场弹幕</span> <span class="source gap">弹幕口径·待官方</span></td>
+          </tr>
+          <tr>
+            <td>Vitality × Nuke 强图认知</td>
+            <td>一种口径称“以前核子可是小蜜蜂最强图 / 王朝时期最强图”；另一种口径称“这几个月没落、二线队都敢点核子、战术好久没更新”。两种评价冲突，不能写成当前强图事实。</td>
+            <td>只有“以前 / 王朝时期”的观众自述，未给具体时间与可比比分，故记为历史陈述而非正式历史画像。</td>
+            <td>15:04:48、15:11:15 为强图口径；15:03:35、15:05:37、15:20:38 为弱图/战术陈旧口径。<br><span class="source local">本场弹幕</span> <span class="source review">模型二次判定</span> <span class="source gap">官方图池待核</span></td>
+          </tr>
+          <tr>
+            <td>BP 后评价</td>
+            <td>Nuke 选择被持续争论：15:03:08“选 nuke 不是等死？”、15:07:18“小蜜蜂不会核子都来了这输了”，也有 15:04:17“选也没毛病”。<b>分歧明显</b>，无一致 BP 判负。</td>
+            <td>无战绩情报提及；不使用“历史强图”反推本局必胜或必败。</td>
+            <td>同一房间内正反评价并存；未形成跨路共振。<br><span class="source local">本场弹幕</span> <span class="source gap">样本不足</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note risk"><strong>BP 防误：</strong>本页没有把观众建议、跨场队伍强弱或“以前最强图”写成实际选图。Nuke、禁选顺序与地图归属继续标为“弹幕口径·待官方”。<span class="source local">本场弹幕</span> <span class="source gap">官方 BP 缺口</span></div>
+  </section>
+  <section class="card" id="situation-card">
+    <h2><span class="no">2</span>比赛局势</h2>
+    <div class="system-slot" id="situation-slot">
+      本段由规则层系统注入：两队胜率（弹幕口径·非结论）+ 虎扑队员评分。AI 不手写本段。
+    </div>
+    <!-- SITUATION:WIN:BEGIN --><!-- SITUATION:WIN:END -->
+    <!-- SITUATION:RATINGS:BEGIN --><!-- SITUATION:RATINGS:END -->
+  </section>
+  <section class="card">
+    <h2><span class="no">3</span>方向性情报板（正锚×负锚×共识×灰信号条件预测）</h2>
+    <div class="narrative">
+      <p><strong>规则层叙事主线：</strong>全窗方向情绪为 <b>179 正 / 214 负，净值 −35</b>，总体偏负。五个时间桶仅 14:57 起始段为正（+11），之后依次为 −4、−13、−7、−22；15:33–15:42 负向最深。</p>
+      <p><strong>阶段转折：</strong>15:12（北京）密度 318 条、9 正 / 6 负，15:15 密度 309 条、24 正 / 4 负，出现短时正向峰值；其后负向情绪重新占优。方向样本共 393 条，原始样本 5,050 条 / 1,600 人。<span class="source local">本场弹幕</span> <span class="source rule">规则层叙事</span></p>
+    </div>
+    <div class="grid-2">
+      <div class="box good">
+        <h3>正锚点：Vitality / ZywOo 火力接管</h3>
+        <p><b>对象：Vitality；依据：ZywOo 关键分与高 rating 评价。</b>15:36:36–15:36:41，4 名不同用户同刷“载物神了”；15:36:59–15:40:03，另一用户四次强调“每一分都是载物拿的，这场 rating 过 2”。另有 15:36:38“载物杀疯了”、15:36:51“载物真猛啊”。</p>
+        <p class="muted">验证：Polymarket Game 2 Winner 方向指向 Vitality；官方逐回合数据与最终比分待核。多人共振但集中在同一虎牙房间，置信为“单源房间·多人共振”。<br><span class="source local">本场弹幕</span> <span class="source review">模型二次判定</span> <span class="source market">盘口方向佐证</span></p>
+      </div>
+      <div class="box good">
+        <h3>正锚点：Vitality 局末收束</h3>
+        <p><b>对象：Vitality；依据：局末连续庆祝与“轻松晋级”判断。</b>15:39:14 官方房“恭喜小蜜蜂”、15:39:38 再次“恭喜小蜜蜂”、15:39:40 Mo 房“小蜜蜂好强 / 轻松晋级”，形成跨两房间的局末同向簇。</p>
+        <p class="muted">验证：与 Polymarket Game 2 Winner 指向一致；仍在页头标“局中·非终局”，不把“晋级”弹幕自动升级为系列结算。<br><span class="source local">本场弹幕</span> <span class="source">两房共振</span> <span class="source market">盘口</span></p>
+      </div>
+      <div class="box bad">
+        <h3>负锚点：NIP 执行与细节</h3>
+        <p><b>对象：NIP；依据：多时点负评集中在枪法输出、道具后不进点、分兵与送点。</b>15:08:04“NIP 废废了”、15:11:52“NIP 只杀了 6 个人”、15:21:18“NIP 一动脑分兵就没得打”、15:22:57“给了道具不进”、15:23:13“道具铺满死活不进”、15:32:36“NiP 总有猪去送”。</p>
+        <p class="muted">验证：负评跨两房间且持续 15:08–15:34，方向与 Polymarket 单局结算一致；具体失误归因仍需官方回放核对。修辞中的侮辱词只作情绪证据，不当作事实判断。<br><span class="source local">本场弹幕</span> <span class="source review">模型二次判定</span> <span class="source market">盘口方向佐证</span></p>
+      </div>
+      <div class="box bad">
+        <h3>反向锚点：Vitality 纪律与 Apex / 豆豆失误</h3>
+        <p><b>对象：Vitality；依据：领先后阵型散、包点处理与指挥质疑。</b>15:27:22–15:29:15 同一用户五次刷“小蜜蜂开始浪了，阵型太散”；15:28:03–15:28:11 两名用户明确批 Apex；15:27:45“这 apex 诗人啊？”、15:29:45“豆豆指挥昏头了”。</p>
+        <p class="muted">验证：这是中途风险锚，不是最终走势结论；其后 ZywOo 火力与局末收束重新占优。单人重复刷屏降权，Apex/豆豆部分有局部多用户情绪。<br><span class="source local">本场弹幕</span> <span class="source review">模型二次判定</span> <span class="source gap">官方失误归因待核</span></p>
+      </div>
+      <div class="box">
+        <h3>群体共识与分歧</h3>
+        <p><b>共识：总体偏负，但方向落在“NIP 偏弱 + ZywOo 偏强”两簇。</b>规则层 179 正 / 214 负、净值 −35；NIP 负评为多时点、不同用户重复出现，Vitality 的正评则高度依赖 ZywOo 个体表现，不能概括为全面看好 Vitality。</p>
+        <p><b>分歧：</b>Nuke 历史强图与当前弱图判断并存；Vitality 在 15:27–15:29 又被集中批评“浪、阵型散”；少数 NIP 支持簇仍在，如 15:17:51“加油 NIP”、15:20:54“sup NIP”、15:18:12“NIP 虐了两把猎鹰，凭什么赢不了一局小蜜蜂”，但音量小于负评簇。<br><span class="source local">本场弹幕</span> <span class="source rule">规则层聚合</span> <span class="source">样本 5,050 行 / 1,600 人</span></p>
+      </div>
+      <div class="box warn">
+        <h3>灰信号条件预测</h3>
+        <p><b>本局内“故意”质疑对象未唯一归属。</b>15:27:59、15:28:11、15:28:51 紧跟 Vitality 包点与 Apex 讨论，15:36:43 又出现无对象“故意不放”，因此不能写成某一方故意。<span class="source local">本场弹幕</span> <span class="source gap">对象不明</span></p>
+        <p><b>条件式：</b>若后续官方回放与多源证据确认异常回合属于 Vitality，则风险指向 Vitality；若明确属于 NIP，则风险指向 NIP。当前条件无法定向，<span class="source review">推测·待验证</span> 不进入胜负判断。</p>
+        <p class="muted">另一类“Falcons 放 NIP 晋级 / 收钱”质疑指向先前晋级路径，不指向本场 G2 回合，故不能作为 NIP vs Vitality 的条件方向。<br><span class="source local">本场弹幕</span> <span class="source gap">观众质疑·非结论</span></p>
+      </div>
+    </div>
+    <details>
+      <summary>中性弹幕二次判定：40 条候选逐条过滤</summary>
+      <div class="detail-body">
+        <p class="muted">规则层分钟由 UTC 换算为北京时间；次数为规则层聚合值。仅保留本场可辨认的真实情绪；跨场比较、玩梗、纯聊天、无情绪重复与语义不明内容不硬套方向。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>北京时间</th><th>候选摘要</th><th>次数</th><th>二次判定</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>15:09</td><td>“生死战奖励 NIP 一个绿龙”</td><td>9</td><td>赛程对阵玩梗，无本局方向</td><td>剔除</td></tr>
+              <tr><td>15:23</td><td>“能虐冠军，打不过小蜜蜂吗？”</td><td>9 / 5 人</td><td>反问式负评 NIP 表现</td><td>纳入 NIP 负向簇</td></tr>
+              <tr><td>15:29</td><td>“孩神不在，载物很猖狂啊”</td><td>6</td><td>混合：夸张赞 ZywOo，夹带跨选手比较</td><td>仅作 ZywOo 个体辅助</td></tr>
+              <tr><td>15:36</td><td>“所有人都应该学 donk 晃准星”</td><td>6</td><td>跨场讨论 Spirit 选手</td><td>剔除</td></tr>
+              <tr><td>15:22</td><td>“看到载物这么杀……替补 0 封”</td><td>5</td><td>本场 ZywOo 正评 + 跨场嘲讽</td><td>仅留 ZywOo 正评</td></tr>
+              <tr><td>15:27</td><td>“小蜜蜂开始浪了，阵型太散”</td><td>5</td><td>明确负评 Vitality 纪律</td><td>纳入 Vitality 反向锚</td></tr>
+              <tr><td>14:59</td><td>“绿龙猎鹰看谁啊”</td><td>5</td><td>其他比赛闲聊</td><td>剔除</td></tr>
+              <tr><td>15:06</td><td>“载物”</td><td>5</td><td>只有称呼，无情绪</td><td>剔除</td></tr>
+              <tr><td>15:07</td><td>“载物！”</td><td>5</td><td>只有称呼，方向不明</td><td>剔除</td></tr>
+              <tr><td>15:14</td><td>“Donk 随便做到的来了”</td><td>5</td><td>跨场选手比较</td><td>剔除</td></tr>
+              <tr><td>15:34</td><td>“绿龙跪下”</td><td>5</td><td>其他队伍玩梗</td><td>剔除</td></tr>
+              <tr><td>15:13</td><td>“提到 donk 冰粉在高潮什么”</td><td>4</td><td>粉丝争论，无本局方向</td><td>剔除</td></tr>
+              <tr><td>15:32</td><td>“都是绿龙的玩具”</td><td>4</td><td>跨场队伍比较</td><td>剔除</td></tr>
+              <tr><td>15:36</td><td>“载物神了”</td><td>4 / 4 人</td><td>明确正向 ZywOo、多人共振</td><td>纳入 Vitality 正锚</td></tr>
+              <tr><td>15:36</td><td>“每一分都是载物拿的，rating 过 2”</td><td>4</td><td>明确正向，含可视数据判断</td><td>纳入 Vitality 正锚</td></tr>
+              <tr><td>15:38</td><td>“载物转步枪，刘珂去法国”</td><td>4</td><td>阵容角色建议，非当前表现</td><td>剔除</td></tr>
+              <tr><td>15:10</td><td>“昨天蜜蜂打 NAVI 很精彩”</td><td>3</td><td>前日比赛闲聊，无本局方向</td><td>剔除</td></tr>
+              <tr><td>15:31</td><td>“donk 来杀完了”</td><td>3</td><td>跨场选手讨论</td><td>剔除</td></tr>
+              <tr><td>15:23</td><td>“海鲜父子抱团才能沾下 donk”</td><td>3</td><td>跨选手互踩玩梗</td><td>剔除</td></tr>
+              <tr><td>15:23</td><td>“你们等 Niko 指挥”</td><td>3</td><td>其他选手话题</td><td>剔除</td></tr>
+              <tr><td>15:25</td><td>“小孩这种粘 donk 鞋底”</td><td>3</td><td>跨选手比较</td><td>剔除</td></tr>
+              <tr><td>15:25</td><td>“网红队一个比不上 donk……”</td><td>3</td><td>队伍粉黑争论</td><td>剔除</td></tr>
+              <tr><td>15:27</td><td>“载物快跑，孩偷来了”</td><td>3</td><td>跨选手玩梗</td><td>剔除</td></tr>
+              <tr><td>15:32</td><td>“载物先把对位小孩的数据打正”</td><td>3</td><td>跨选手比较，无本图方向</td><td>剔除</td></tr>
+              <tr><td>15:34</td><td>“看回放了 k1 那是 Niko”</td><td>3</td><td>识别讨论，非胜负情绪</td><td>剔除</td></tr>
+              <tr><td>15:37</td><td>“什么叫‘来了载物’”</td><td>3</td><td>解说互动玩梗</td><td>剔除</td></tr>
+              <tr><td>15:07</td><td>“为啥载物这么多关键分，donk 没 2 次”</td><td>2</td><td>明确赞 ZywOo，同时跨选手比较</td><td>作为 ZywOo 辅助正评</td></tr>
+              <tr><td>15:09</td><td>“为什么小蜜蜂能打软队，猎鹰不行”</td><td>2</td><td>相对正向 Vitality，但含对手强弱争议</td><td>低置信辅助</td></tr>
+              <tr><td>15:18</td><td>“鹰精急麻了……”</td><td>2</td><td>粉丝互喷，无本局方向</td><td>剔除</td></tr>
+              <tr><td>15:28</td><td>“apex 你真是个➗”</td><td>2 / 2 人</td><td>明确负评 Apex</td><td>纳入 Vitality 反向锚</td></tr>
+              <tr><td>15:31</td><td>“小孩才是对载宝具”</td><td>2</td><td>跨选手假设比较</td><td>剔除</td></tr>
+              <tr><td>15:04</td><td>“小蜜蜂不会核子吧，选也没毛病”</td><td>2</td><td>真实地图评价，正反兼具</td><td>纳入 BP 分歧</td></tr>
+              <tr><td>15:09</td><td>“小蜜蜂让猎鹰炸一下就老实了”</td><td>2</td><td>跨队假设</td><td>剔除</td></tr>
+              <tr><td>15:10</td><td>“没有 donk 游戏早倒闭”</td><td>2</td><td>跨场夸张玩梗</td><td>剔除</td></tr>
+              <tr><td>15:10</td><td>“zywoo 步枪不如 niko 一根毛”</td><td>2</td><td>跨选手负面比较，非本局走势</td><td>剔除</td></tr>
+              <tr><td>15:12</td><td>“哼，载物”</td><td>2</td><td>情绪方向不明</td><td>剔除</td></tr>
+              <tr><td>15:12</td><td>“donk 的一辈子”</td><td>2</td><td>跨场玩梗</td><td>剔除</td></tr>
+              <tr><td>15:12</td><td>“donk 来能做到吗”</td><td>2</td><td>跨选手比较</td><td>剔除</td></tr>
+              <tr><td>15:13</td><td>“donk 等 ZywOo 老了再说”</td><td>2</td><td>跨选手时代争论</td><td>剔除</td></tr>
+              <tr><td>15:15</td><td>“裁判你在干什么？”</td><td>2</td><td>判罚/回放抱怨，无队伍方向</td><td>剔除</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><strong>二次判定结果：</strong>40 条候选中，9 条识别出本场可用的真实情绪，汇入“ZywOo/Vitality 正评、NIP 负评、Vitality 纪律反评”三簇；1 条地图评价回流第 1 段；其余 30 条因纯聊天、跨场比较、只有称呼或语义不明而剔除。<span class="source local">本场弹幕</span> <span class="source review">模型二次判定 · 人工复核</span></div>
+      </div>
+    </details>
+  </section>
+  <section class="card">
+    <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+    <div class="grid-2">
+      <div class="box warn">
+        <h3>本局内“故意 / 不放”质疑 · 风险等级：低</h3>
+        <p><b>观众质疑，非结论。</b>15:27:59“这不是故意？”、15:28:11“出生吧故意的”、15:28:51“这故意的？”、15:36:43“故意不放”，共 4 条，分布在两个虎牙房间；上下文靠近 Vitality 包点、Apex/豆豆与 NIP 执行讨论。</p>
+        <p><b>指向对象：</b>本局内执行，但对象未唯一确认。不能据此判断任一方故意；若未来得到明确指向与多源兑现，再回填风险对象。<br><span class="source local">本场弹幕</span> <span class="source gap">对象不明 / 单句待验证</span></p>
+      </div>
+      <div class="box warn">
+        <h3>Falcons 放 NIP 晋级质疑 · 风险等级：中</h3>
+        <p><b>观众质疑，非结论。</b>15:25:28“猎鹰买了多少？”、15:26:06“猎鹰故意 3-2 逮捕小蜜蜂”、15:38:06“猎鹰故意输 NIP”、15:40:02 与 15:40:15 两次“猎鹰收钱了，被 2 比 0”。</p>
+        <p><b>指向对象：</b>Falcons 先前输给 NIP 的晋级路径，不指向本场 NIP vs Vitality 的 G2 回合。质疑集中、措辞直接，但主要来自一个虎牙房间，且无官方数据支撑；风险等级记“中”。<br><span class="source local">本场弹幕</span> <span class="source gap">观众质疑 / 非结论</span></p>
+      </div>
+    </div>
+    <div class="note risk"><strong>对照与纪律：</strong>Polymarket Game 2 Winner 方向指向 Vitality，但本场灰信号没有形成“某方做局 → 某方输赢”的可验证链条。两类质疑均只作风险标注与盘口对照素材，不作假赛判断，也不提供反向交易方向。<span class="source market">盘口</span> <span class="source local">本场弹幕</span> <span class="source gap">官方回放与结算说明待补</span></div>
+  </section>
+  <footer>
+    数据：runtime/vps_intel/cs2-nip-vit-2026-12-05_g2_end_intel.json · data/intel_slices/cs2-nip-vit-2026-12-05_g2_end.jsonl<br>
+    本页为第 2 小局局末/局间快照；Polymarket 单局结算方向不等同官方逐回合比分或系列终局。
+  </footer>
+</div>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
