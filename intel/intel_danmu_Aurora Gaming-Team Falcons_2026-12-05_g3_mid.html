@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G3 局中弹幕情报快照 · Aurora Gaming vs Team Falcons</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e8e8ed;
+      --soft: #f8f8fa;
+      --blue: #0071e3;
+      --blue-soft: #e8f0fe;
+      --orange: #a84f00;
+      --orange-soft: #fff2e8;
+      --gray-soft: #f0f0f3;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      background: var(--bg);
+    }
+    body {
+      margin: 0 auto;
+      max-width: 980px;
+      padding: 18px 14px 42px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Helvetica Neue", "Segoe UI", sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      margin-bottom: 18px;
+      padding: 22px 20px;
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.045), 0 0 2px rgba(0, 0, 0, 0.03);
+    }
+    .hero {
+      padding: 26px 22px 22px;
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .badge-live {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+    .badge-neutral {
+      background: var(--gray-soft);
+      color: #3a3a3c;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      line-height: 1.16;
+      letter-spacing: -0.035em;
+    }
+    .subhead {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      overflow-wrap: anywhere;
+    }
+    .live-notice {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border: 1px solid #f0d1b8;
+      border-radius: 14px;
+      background: #fff9f4;
+      color: #783900;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .meta-item {
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: var(--soft);
+    }
+    .meta-label {
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: clamp(1.22rem, 2.8vw, 1.5rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 720;
+    }
+    .section-lead {
+      margin: -6px 0 15px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .label {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--gray-soft);
+      color: #3a3a3c;
+      font-size: 0.72rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .label-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .label-warn {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+    .signal {
+      margin: 12px 0;
+      padding: 13px 14px;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      background: var(--soft);
+      font-size: 0.9rem;
+    }
+    .signal-warn {
+      border-left-color: var(--orange);
+      background: #fff8f2;
+    }
+    .signal-system {
+      border: 1px dashed #c7c7cc;
+      border-left: 4px solid var(--blue);
+      background: #fbfbfd;
+      color: var(--muted);
+    }
+    .signal-title {
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .divider {
+      height: 1px;
+      margin: 18px 0;
+      background: var(--line);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th,
+    td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fbfbfd;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    .anchor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .anchor {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+    .anchor-positive {
+      border-top: 4px solid var(--blue);
+    }
+    .anchor-negative {
+      border-top: 4px solid var(--orange);
+    }
+    .anchor-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      font-weight: 720;
+    }
+    .anchor p {
+      margin: 7px 0;
+      font-size: 0.86rem;
+    }
+    .source {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+    .consensus-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .metric {
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--soft);
+    }
+    .metric-value {
+      font-size: 1.18rem;
+      font-weight: 730;
+      letter-spacing: -0.02em;
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.73rem;
+    }
+    ul.clean {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+    ul.clean li {
+      margin: 7px 0;
+      font-size: 0.87rem;
+    }
+    details {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfbfd;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--blue);
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+    details p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .discipline {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--orange-soft);
+      color: #713700;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .source-completeness {
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .source-completeness strong {
+      color: var(--text);
+    }
+    .footer {
+      margin-top: 20px;
+      color: #86868b;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    @media (max-width: 680px) {
+      body {
+        padding: 10px 9px 32px;
+      }
+      .card {
+        padding: 18px 15px;
+        border-radius: 17px;
+      }
+      .hero {
+        padding: 22px 16px 18px;
+      }
+      .anchor-grid,
+      .consensus-row {
+        grid-template-columns: 1fr;
+      }
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .meta-item {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">Aurora Gaming-Team Falcons 2026-12-05 g3 mid</b></div>
+  <header class="card hero">
+    <div class="status-row">
+      <span class="badge">G3 · MID-GAME</span>
+      <span class="badge badge-live">局中 · 非终局，结果待定</span>
+      <span class="badge badge-neutral">弹幕口径</span>
+    </div>
+    <h1>Aurora Gaming vs Team Falcons</h1>
+    <div class="subhead">第 3 小局局中弹幕情报快照 · 2026-12-05 · slug: cs2-aur1-fal2-2026-12-05</div>
+    <div class="live-notice">局中·非终局，结果待定。当前进度按弹幕口径展示；官方比分、地图与阵容仍待系统回填。</div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">弹幕口径进度</div>
+        <div class="meta-value">第 3 图 6–6 · 结果待定</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">当前地图</div>
+        <div class="meta-value">Cache（叉车）· 弹幕口径·待官方</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">弹幕采集截止</div>
+        <div class="meta-value">22:08（北京 · UTC+8）</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">数据窗口</div>
+        <div class="meta-value">21:48–22:08（北京；UTC 13:48–14:08）</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">样本规模</div>
+        <div class="meta-value">6,632 条 · 2,952 活跃用户</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">来源完整性</div>
+        <div class="meta-value">实际 2 路 / 默认预期 3 路</div>
+      </div>
+    </div>
+    <p class="source" style="margin:13px 2px 0;">
+      数据与缺口：实际源为虎牙 CSBOY 官方（5,440 条）与 CSBOY-Mo（1,192 条）；leagues.json 的 CS2 默认采集集还列有 BLAST 官方虎牙房，本切片未包含。KICK 源是否在线未在本输入中发现，按缺口处理。官方地图、比分、阵容与 Polymarket 盘口均未提供。
+    </p>
+  </header>
+  <main>
+    <section class="card">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="section-lead">本段只整理本场弹幕对地图与图池的讨论。讨论不等于实际选图，禁选顺序与实际地图均待官方确认。</p>
+      <div class="signal">
+        <div class="signal-title">当前小局地图：Cache（弹幕常称“叉车”）</div>
+        <span class="label label-blue">弹幕口径·待官方</span>
+        <span class="source">证据来源：本场弹幕 · 66 条 Cache/叉车相关提及 · 两路出现（CSBOY 官方 39 / CSBOY-Mo 27）</span>
+        <p>21:52 起，弹幕开始持续讨论本图及队伍图池；21:53 出现“猎鹰不是不打 Cache”，21:55 出现“法尔孔把这图放出来了，major 来练地图来了”。这些只证明观众在讨论该图，不证明实际 veto 顺序。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>主题</th>
+              <th>弹幕口径</th>
+              <th>时间 / 样本</th>
+              <th>证据来源与置信</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>地图状态</td>
+              <td>当前小局被大量称为 Cache/叉车；其进入第 3 图与当前对局画面相符。</td>
+              <td>21:52–22:08；66 条</td>
+              <td><span class="label">本场弹幕</span> 两路出现；但未经官方结构化数据确认。</td>
+            </tr>
+            <tr>
+              <td>禁选争议</td>
+              <td>部分观众质疑 Falcons 不选 Anubis、改打 Cache，认为这是图池或教练组决策问题。</td>
+              <td>21:58；Anubis 相关 4 条</td>
+              <td><span class="label">本场弹幕</span> 仅 CSBOY 官方房单源；讨论不等于实际 ban/pick。</td>
+            </tr>
+            <tr>
+              <td>Falcons × Cache</td>
+              <td>“猎鹰不是不打叉车”“猎鹰叉车胜率 100 还不是强图”并存，观众内部对图池强弱的判断存在分歧。</td>
+              <td>21:53、21:58</td>
+              <td><span class="label">本场弹幕</span> 单条图池胜率说法未给出样本范围，不能当作可验证战绩。</td>
+            </tr>
+            <tr>
+              <td>实际地图 / 禁选顺序</td>
+              <td>未获得官方地图 veto 或最终图名回填。</td>
+              <td>截至 22:08</td>
+              <td><span class="label label-warn">缺口</span> 标为“弹幕口径·待官方”。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="divider"></div>
+      <div class="signal signal-warn">
+        <div class="signal-title">BP 后战绩情报</div>
+        <p><strong>有战绩提及，但可用结论样本不足。</strong>21:58 有观众称“猎鹰叉车胜率 100”，但没有对手范围、时间窗口或场次样本；另有观众直接询问“这两队叉车胜率是多少”。因此不把“100%”写成事实，也不据此给队伍加正锚。</p>
+        <span class="source">证据来源：本场弹幕 · 单源待验证。可验证的正式图池战绩：样本不足。</span>
+      </div>
+    </section>
+    <section class="card">
+      <h2><span class="no">2</span>比赛局势（系统注入）</h2>
+      <div class="signal signal-system">
+        本段保持结构，不写推测内容。两队胜率、系统局势与评分数据由规则层/系统在发布链路中注入。
+      </div>
+    </section>
+    <section class="card">
+      <h2><span class="no">3</span>方向性情报板</h2>
+      <p class="section-lead">正向锚点、负向锚点和群体共识均只代表观众弹幕，不是比赛事实。所有验证状态在局中阶段均为“待定”。</p>
+      <div class="anchor-grid">
+        <article class="anchor anchor-positive">
+          <div class="anchor-title">
+            <span class="label label-blue">正锚点</span>
+            Aurora Gaming · K3
+          </div>
+          <p><strong>信号：</strong>K3 的状态、钢枪指挥与“对老东家复仇”叙事密集出现，观众倾向认为 K3 当前更能带动 Aurora。</p>
+          <p><strong>依据：</strong>K3 关键词共 218 条，两路出现（CSBOY 官方 199 / CSBOY-Mo 19）；“神了、发狂、来劲、打猎鹰太狠、钢枪指挥”等正向上文集中在 21:53–22:03。</p>
+          <p><strong>时间与验证：</strong>首次明显正向峰值 21:53；验证状态待定（局中·非终局）。</p>
+          <span class="source">证据来源：本场弹幕 · 多路出现但样本偏 CSBOY 官方房；置信：弹幕口径·待结果验证。</span>
+        </article>
+        <article class="anchor anchor-negative">
+          <div class="anchor-title">
+            <span class="label label-warn">负锚点</span>
+            Team Falcons · NiKo / m0NESY
+          </div>
+          <p><strong>信号：</strong>观众集中质疑 Falcons 的地图理解、指挥和选手状态，看衰其本图持续拿分能力。</p>
+          <p><strong>依据：</strong>猎鹰/法尔孔相关 365 条，其中包含“回家、没了、无了、草鸡、解散、地图理解都没”等负向口径 103 条；22:00 出现“法尔孔肯定没了，一点地图理解都没”。</p>
+          <p><strong>时间与验证：</strong>负向峰值集中在 22:00–22:05；验证状态待定。</p>
+          <span class="source">证据来源：本场弹幕 · 两路出现；关键词统计不等于逐条人工情绪确认。</span>
+        </article>
+      </div>
+      <div class="divider"></div>
+      <div class="signal">
+        <div class="signal-title">中性弹幕二次判定</div>
+        <ul class="clean">
+          <li><strong>“今天小孩回家，明天 donk 回家”</strong>：规则候选计 11 条，21:54–21:58。模型二次判定前半句是对 Falcons / m0NESY 的明确看衰；后半句涉及次日 Donk，属跨场噪音，已剔除。<span class="label label-blue">模型二次判定</span> <span class="source">本场弹幕 · 单房</span></li>
+          <li><strong>“NiKo 又在装可怜”</strong>：规则候选计 5 条，22:01 集中出现。模型二次判定为对选手表现的负向情绪，纳入 Falcons 负锚补充，不等于比赛结论。<span class="label label-blue">模型二次判定</span> <span class="source">本场弹幕 · 单房</span></li>
+          <li>其余中性候选主要为队名、赛程推演、跨场 Spirit/MOUZ 讨论或纯实体提及，未发现可归属于本小局的新增真实情绪，不硬套方向。</li>
+        </ul>
+      </div>
+      <div class="divider"></div>
+      <div class="signal-title">群体共识（规则层叙事主线）</div>
+      <div class="consensus-row">
+        <div class="metric">
+          <div class="metric-value">225 / 213</div>
+          <div class="metric-label">规则层正 / 负情绪标注</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value">净 +12</div>
+          <div class="metric-label">全窗口总体偏正面</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value">438 / 6,632</div>
+          <div class="metric-label">有效情绪样本占 6.6%</div>
+        </div>
+      </div>
+      <p><strong>走势：</strong>21:48–21:54 净 +5，21:55–22:01 净 +15，22:02–22:08 转为净 −8；21:50 出现 1,422 条密度峰值（正 58 / 负 44，样本“？”）。情绪呈“先正后转负”，但完整窗口前段混有上一场收尾和赛程讨论，不能直接等同 G3 胜负共识。</p>
+      <p><strong>分歧：</strong>21:57 有观众称“欧若拉这图很菜”，21:58 又有“猎鹰叉车胜率 100 还不是强图”，与 22:00 后集中看衰 Falcons 的方向相反。综合正锚、负锚与时间走势，<strong>胜者层面的群体共识不足，方向分裂</strong>；弹幕口径比分为 6–6，未出现可确认的终局方向。</p>
+      <span class="source">证据来源：本场弹幕 + 规则层 narrative 时间轴。前段跨场噪音未计入正/负锚结论；盘口价格未提供，不能交叉验证。</span>
+      <div class="signal signal-warn">
+        <div class="signal-title">灰信号条件预测</div>
+        <p>21:59 的灰信号“图二打钱了，图三没打钱原形毕露”仅指向前图资金/表现质疑，不能直接判定 G3。若按该质疑外推，只支持对 Falcons 做风险折价；这属于<strong>推测·待验证</strong>，不构成 Aurora 已胜或比赛异常的证据。</p>
+      </div>
+    </section>
+    <section class="card">
+      <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <p class="section-lead">灰信号只作风险标注与盘口对照素材，不作假赛、剧本或异常比赛结论。</p>
+      <div class="signal signal-warn">
+        <div class="signal-title">当前保留：1 组 / 2 条重复质疑</div>
+        “图二打钱了，图三没打钱原形毕露了。” —— 21:59，CSBOY-Mo 同一用户短时间重复 2 次。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>观众质疑</th>
+              <th>指向对象</th>
+              <th>风险等级</th>
+              <th>条件方向</th>
+              <th>验证状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>“图二打钱了，图三没打钱原形毕露了。”<br><span class="source">观众质疑，非结论</span></td>
+              <td>Falcons 前图表现 / 资金叙事</td>
+              <td><span class="label">低</span></td>
+              <td>若兑现，只指向 Falcons 前图表现存疑；对 G3 无可验证方向。</td>
+              <td>待定 · 无盘口报价或官方异常数据</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="discipline">纪律说明：规则层灰信号桶共 13 条，但多数落在上一场或跨场赛程语境内；按本场 G3 直接相关性复核后，仅保留上述重复组，其余 11 条不写入本局，避免混源和硬造风险。单房、单用户重复且无盘口共振，风险等级维持“低”。</div>
+      <p class="source">证据来源：本场弹幕 · CSBOY-Mo 单源。不得据此推断假赛、操盘或结果。</p>
+    </section>
+  </main>
+  <footer class="footer">
+    局中弹幕情报快照 · 所有时间均为北京时间（UTC+8） · 弹幕口径不等于官方事实
+  </footer>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
