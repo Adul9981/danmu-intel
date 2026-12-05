@@ -1,48 +1,579 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="danmu-access" content="DANMU_PRO_LOCK_V1">
+<meta name="color-scheme" content="light">
 <title>OIG vs WRB · G2 局中弹幕情报快照</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--blue:#0071e3;--green:#1e8e3e}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
-nav{position:sticky;top:0;z-index:10;background:rgba(245,245,247,.88);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.07);overflow-x:auto}
-nav .inner{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-nav a{color:#515154;text-decoration:none;font-size:13px;font-weight:500;padding:7px 10px;border-radius:999px}nav a:first-child{margin-right:auto;color:var(--ink);font-size:14px;font-weight:800}
-.crumb{max-width:780px;margin:18px auto 0;padding:0 20px;color:var(--muted);font-size:12px}.crumb a{color:var(--muted);text-decoration:none}
-main{max-width:780px;margin:0 auto;padding:34px 20px 70px}.eyebrow{color:var(--blue);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:clamp(28px,7vw,44px);line-height:1.12;letter-spacing:-.035em;margin:10px 0 12px}.lead{color:var(--muted);font-size:15px;margin:0 0 24px;max-width:620px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,6vw,34px);box-shadow:0 18px 60px rgba(0,0,0,.055)}.lock{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0071e3,#5ac8fa);display:grid;place-items:center;color:#fff;font-size:21px;margin-bottom:18px}
-h2{font-size:21px;letter-spacing:-.02em;margin:0 0 8px}.card p{color:var(--muted);font-size:14px;margin:0 0 18px}
-.actions{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;justify-content:center;align-items:center;border-radius:13px;padding:12px 18px;text-decoration:none;font-size:14px;font-weight:650}.primary{background:var(--blue);color:#fff}.secondary{background:#f2f2f7;color:var(--ink)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}.fact{background:#f8f8fa;border-radius:14px;padding:13px}.fact b{display:block;font-size:13px}.fact span{color:var(--muted);font-size:11.5px}
-.notice{margin-top:18px;padding:13px 14px;border-radius:14px;background:#fff8eb;border:1px solid #f5d9a6;color:#76521a;font-size:12.5px}
-footer{max-width:780px;margin:0 auto;padding:0 20px 34px;color:#8e8e93;font-size:11.5px}@media(max-width:560px){.facts{grid-template-columns:1fr}.actions .btn{width:100%}}
+:root{
+  --bg:#f5f5f7;
+  --card:#fff;
+  --text:#1d1d1f;
+  --sub:#6e6e73;
+  --line:#e5e5ea;
+  --accent:#0071e3;
+  --accent-soft:#edf6ff;
+  --soft:#f8f8fa;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.62;
+}
+a{color:var(--accent);text-decoration:none}
+code{
+  padding:2px 6px;
+  border-radius:6px;
+  background:var(--soft);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.9em;
+}
+.wrap{
+  width:min(1080px,calc(100% - 32px));
+  margin:0 auto;
+  padding:40px 0 48px;
+}
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:30px;
+  border:1px solid rgba(0,0,0,.04);
+  border-radius:26px;
+  background:
+    radial-gradient(circle at 88% 10%,rgba(0,113,227,.10),transparent 30%),
+    var(--card);
+  box-shadow:0 10px 32px rgba(0,0,0,.045);
+}
+.eyebrow{
+  margin-bottom:8px;
+  color:var(--accent);
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+h1{
+  margin:0;
+  max-width:820px;
+  font-size:clamp(27px,5vw,44px);
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+.status{
+  display:inline-flex;
+  margin-top:18px;
+  padding:7px 12px;
+  border:1px solid rgba(0,113,227,.22);
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:13px;
+  font-weight:750;
+}
+.hero p{
+  max-width:900px;
+  margin:13px 0 0;
+  color:var(--sub);
+  font-size:14px;
+}
+.meta{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:22px;
+}
+.meta>div{
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.8);
+}
+.meta span{
+  display:block;
+  margin-bottom:3px;
+  color:var(--sub);
+  font-size:11px;
+}
+.meta b{
+  display:block;
+  font-size:14px;
+  line-height:1.45;
+}
+.meta small{
+  color:var(--sub);
+  font-size:10.5px;
+  font-weight:500;
+}
+.coverage{
+  margin-top:10px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+  color:var(--sub);
+  font-size:12.5px;
+}
+.card{
+  margin-top:16px;
+  padding:24px;
+  border:1px solid rgba(0,0,0,.04);
+  border-radius:var(--radius);
+  background:var(--card);
+  box-shadow:0 6px 22px rgba(0,0,0,.035);
+}
+h2{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:0 0 15px;
+  font-size:20px;
+  line-height:1.35;
+  letter-spacing:-.018em;
+}
+.no{
+  display:inline-grid;
+  flex:0 0 auto;
+  width:29px;
+  height:29px;
+  place-items:center;
+  border-radius:9px;
+  background:var(--accent);
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  line-height:1;
+}
+h3{
+  margin:22px 0 9px;
+  font-size:14px;
+  line-height:1.4;
+}
+h3:first-of-type{margin-top:2px}
+.lead{
+  margin:0 0 14px;
+  color:var(--sub);
+  font-size:13px;
+}
+.source{
+  display:inline-flex;
+  align-items:center;
+  margin-right:6px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:#f0f0f3;
+  color:#55555b;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1.5;
+  white-space:nowrap;
+  vertical-align:1px;
+}
+.source.core{
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.source.model{
+  background:#fff;
+  color:var(--accent);
+  border:1px solid rgba(0,113,227,.22);
+}
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+  font-size:12.5px;
+}
+th,td{
+  padding:11px 12px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:top;
+}
+th{
+  background:#fafafd;
+  color:var(--sub);
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.02em;
+}
+tbody tr:last-child td{border-bottom:0}
+.team{
+  color:var(--accent);
+  font-weight:750;
+  white-space:nowrap;
+}
+.confidence{
+  color:var(--sub);
+  white-space:nowrap;
+}
+.callout{
+  margin-top:14px;
+  padding:14px 15px;
+  border-left:3px solid var(--accent);
+  border-radius:12px;
+  background:var(--accent-soft);
+  font-size:12.5px;
+}
+.callout p{margin:0}
+.callout p+p{margin-top:8px}
+.situation-slot{
+  min-height:92px;
+}
+.situation-slot h2{margin-bottom:0}
+.anchor-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.anchor{
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#fff;
+}
+.anchor.positive{background:var(--accent-soft);border-color:rgba(0,113,227,.16)}
+.label{
+  display:inline-block;
+  margin-bottom:8px;
+  padding:3px 8px;
+  border-radius:999px;
+  background:var(--accent);
+  color:#fff;
+  font-size:10.5px;
+  font-weight:800;
+}
+.anchor strong{
+  display:block;
+  font-size:14px;
+  line-height:1.45;
+}
+.anchor p,.anchor ul{
+  margin:8px 0 0;
+  color:var(--sub);
+  font-size:12.5px;
+}
+.anchor ul{padding-left:18px}
+.facts{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0;
+}
+.fact{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+}
+.fact b{
+  display:block;
+  color:var(--accent);
+  font-size:19px;
+  line-height:1.25;
+}
+.fact span{
+  display:block;
+  margin-top:3px;
+  color:var(--sub);
+  font-size:11px;
+}
+.narrative{
+  margin:11px 0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  font-size:13px;
+}
+.narrative strong{color:var(--text)}
+.mini-table table{min-width:700px}
+.mini-table th,.mini-table td{padding:9px 10px;font-size:11.8px}
+.condition{
+  margin-top:14px;
+  padding:15px;
+  border-radius:14px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  font-size:12.5px;
+}
+.risk{
+  margin-top:10px;
+  padding:15px;
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:14px;
+  background:#fff;
+}
+.risk-head{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px 12px;
+  align-items:center;
+  font-size:12.5px;
+}
+.risk-head b{font-size:13px}
+.risk p{margin:7px 0 0;color:var(--sub);font-size:12.5px}
+.note{
+  margin:11px 0 0;
+  color:var(--sub);
+  font-size:11.5px;
+}
+.footer{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:8px 18px;
+  padding:18px 4px 0;
+  color:var(--sub);
+  font-size:11.5px;
+}
+.footer span:last-child{text-align:right}
+@media(max-width:820px){
+  .meta,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .anchor-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .wrap{width:min(100% - 20px,1080px);padding:16px 0 30px}
+  .hero{padding:21px;border-radius:21px}
+  .card{margin-top:10px;padding:18px;border-radius:16px}
+  h2{font-size:18px;align-items:flex-start}
+  .meta,.facts{grid-template-columns:1fr 1fr}
+  .meta>div,.fact{padding:11px}
+  .coverage{font-size:11.5px}
+  .footer span:last-child{text-align:left}
+}
 </style>
-</head>
-<body>
-<nav aria-label="弹幕情报库主导航"><div class="inner"><a href="../index.html">DI　弹幕情报库</a><a href="today.html">今日情报</a><a href="history.html">历史情报库</a><a href="analytics.html">访问统计</a><a href="../subscribe.html">订阅与会员</a></div></nav>
-<div class="crumb"><a href="../index.html">首页</a> › <a href="history.html">历史情报库</a> › <b>会员内容</b></div>
-<main>
-  <div class="eyebrow">Pro · Live Intelligence</div>
-  <h1>OIG vs WRB · G2 局中弹幕情报快照</h1>
-  <p class="lead">比赛结束前，赛前、BP 与局中节点正文仅向有效会员开放。赛后复盘会自动免费公开。</p>
-  <section class="card">
-    <div class="lock" aria-hidden="true">⌁</div>
-    <h2>会员内容已锁定</h2>
-    <p>当前公开页面只有标题与访问边界，不包含情报正文。请使用你登记过的 Telegram 用户名或 QQ 号登录；服务端会检查会员状态与到期时间。</p>
-    <div class="actions">
-      <a id="memberLogin" class="btn primary" href="/danmu/login?next=/intel/intel_danmu_OIG-WRB_2026-12-05_g2_mid.html" data-server-login="https://abstracts-they-virtue-glad.trycloudflare.com/danmu/login?next=/intel/intel_danmu_OIG-WRB_2026-12-05_g2_mid.html" data-local-login="/danmu/login?next=/intel/intel_danmu_OIG-WRB_2026-12-05_g2_mid.html">会员登录并查看</a>
-      <a class="btn secondary" href="../subscribe.html">了解订阅</a>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">OIG-WRB 2026-12-05 g2 mid</b></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Danmu Intel · Live Snapshot</div>
+    <h1>OIG vs WRB · G2 局中弹幕情报快照</h1>
+    <div class="status">局中·非终局，结果待定</div>
+    <p><span class="source core">本场弹幕</span>节点：G2｜局中（MID-GAME） · 进度以弹幕口径为准：截至采集截止，比赛处于中期至后期的资源与团战拉扯阶段；页面不把任何观众判断写成赛果。</p>
+    <div class="meta">
+      <div><span>数据窗口</span><b>18:18–18:34（北京）<br><small>（10:18–10:34 UTC）</small></b></div>
+      <div><span>弹幕采集截止</span><b>18:34（北京）</b></div>
+      <div><span>弹幕样本</span><b>684 条 / 278 人</b></div>
+      <div><span>弹幕密度</span><b>43.1 条/分 · ready</b></div>
     </div>
-    <div class="facts"><div class="fact"><b>普通用户</b><span>可看赛后复盘与历史情报</span></div><div class="fact"><b>有效会员</b><span>可看实时赛前与局中节点</span></div><div class="fact"><b>到期后</b><span>服务端立即降级，不依赖浏览器</span></div></div>
-    <div class="notice">本页无需输入密码即可查看标题，但正文不会出现在 HTML 源码中。尚未开通或已过期账号会停留在会员验证页。</div>
+    <div class="coverage">
+      <span class="source core">本场弹幕</span>实际覆盖 4 路虎牙：赛事房 282 条、米勒房 189 条、毛毛房 121 条、硕硕房 92 条。SOOP、Twitch、KICK 未在本切片体现，按采集缺口标注；跨平台结论不冒充全覆盖。
+    </div>
+  </header>
+  <section class="card" id="bp">
+    <h2><span class="no">1</span>BP 锚点与选人情报（弹幕讨论·非确认）</h2>
+    <p class="lead"><span class="source core">本场弹幕</span>下列英雄与选手仅按本场局中及同场 G2 BP 窗口的讨论线索归位，全部为“弹幕口径·待官方”。完整禁用顺序、最终位置及 OIG/WRB 官方归属仍缺源，不把讨论或建议当实际选人。</p>
+    <div class="table-wrap">
+      <table aria-label="OIG vs WRB G2 弹幕阵容线索">
+        <thead>
+          <tr><th>侧别线索</th><th>位置</th><th>英雄</th><th>选手</th><th>本场依据（北京）</th><th>判定</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="team">OIG（左）</td><td>上单</td><td>塞恩</td><td>待确认</td>
+            <td>18:19“大塞恩顶前面”；18:29“这塞恩老司机太能扛了”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">OIG（左）</td><td>中路</td><td>阿卡丽</td><td>SASK（线索绑定）</td>
+            <td>18:19“冰女被阿卡丽压刀”；18:24–18:31 连续评价阿卡丽的团战作用。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">OIG（左）</td><td>下路</td><td>泽丽</td><td>ZZM（线索绑定）</td>
+            <td>18:19“左边 AD 是 zzm 吗”；18:21“赵志铭的泽丽”；18:31“只要泽丽不死，就有希望”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">OIG（左）</td><td>辅助</td><td>悠米</td><td>待确认</td>
+            <td>18:18–18:19“泽丽猫”；18:20“拖到干锅出来这泽丽都死不掉”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">OIG（左）</td><td>打野</td><td>样本不足</td><td>管泽元（前局映射）</td>
+            <td><span class="source">前局弹幕</span>G1 将管泽元归到 OIG 打野；本窗口仅见“管失误了”等表现讨论，没有英雄名。</td>
+            <td class="confidence">选手线索·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">WRB（右）</td><td>上单</td><td>蒙多</td><td>麻吉 / Mage（线索绑定）</td>
+            <td>18:18“正赛蒙多打不过塞恩”；18:20“马吉蒙多没输过”；18:33“后期才是他的天下”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">WRB（右）</td><td>中路</td><td>冰女</td><td>957（线索绑定）</td>
+            <td>18:19“冰女被阿卡丽压刀”；18:21“选冰女不游走”；18:23“输赢看冰女”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">WRB（右）</td><td>下路</td><td>小炮</td><td>待确认</td>
+            <td>18:19“右边小炮 蒙多”；18:19“小炮露露后期不怕泽丽猫”；18:32“小炮这出装没有四件套打不动人”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">WRB（右）</td><td>辅助</td><td>露露</td><td>待确认</td>
+            <td>18:19–18:31 多次讨论“小炮露露”“露露很关键”；18:31“等露露 11 级，左边就难了”。</td>
+            <td class="confidence">弹幕口径·待官方</td>
+          </tr>
+          <tr>
+            <td class="team">WRB（右）</td><td>打野</td><td>样本不足</td><td>张硕（前局映射）</td>
+            <td><span class="source">前局弹幕</span>G1 将张硕归到 WRB 打野；本窗口有“张处”“右边打野”评价，但无可核验英雄名。</td>
+            <td class="confidence">选手线索·待官方</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><b>BP 后战绩情报：</b><span class="source core">本场弹幕</span>18:20 出现“马吉蒙多没输过”，18:18 出现“训练赛塞恩打不过蒙多，正赛蒙多打不过塞恩”；前者是正向后验转述，后者是对位博弈描述。均为观众口径，缺少官方或可核验历史库，按“单源待验证”保留。</p>
+      <p><b>其余：</b><span class="source core">本场弹幕</span>本窗口无可核验的其他“选手 × 本局英雄”胜率或连胜战绩，故为<b>无其他战绩情报提及</b>。</p>
+    </div>
   </section>
+  <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">OIG</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">50%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">WRB</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">50%</span></div><div class="note">暂无显式胜负弹幕样本，暂按 50:50 展示（观众口径·非结论），随弹幕更新。</div><div class="note" data-sit-ts="1796467003" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 18:36:43（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div class="note">虎扑通用评分未提供选手归属，按评分混排：</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">阿芙</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">7.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">雨凡</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">6.8</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">5人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mage</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sask</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">4.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">7人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">泽元</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">957</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">cat</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">呆呆</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">宸宇</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Zzm</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">2.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">1人评</span></div><div class="note">来源：虎扑通用评分（每小局独立）· 第2局</div><div class="note" data-rat-ts="1796467003" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 18:36:43（北京时间）</div><!-- SITUATION:RATINGS:END --></div><script>
+(function () {
+  if (window.__sitPoll) return;
+  window.__sitPoll = true;
+  function tsOf(el) {
+    if (!el) return null;
+    var w = el.querySelector("[data-sit-ts]");
+    var r = el.querySelector("[data-rat-ts]");
+    var tw = w ? (+w.getAttribute("data-sit-ts") || 0) : 0;
+    var tr = r ? (+r.getAttribute("data-rat-ts") || 0) : 0;
+    var t = Math.max(tw, tr);
+    return t > 0 ? t : null;
+  }
+  function swap() {
+    fetch(window.location.href.split("#")[0], { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var fresh = doc.getElementById("situation-card");
+        var cur = document.getElementById("situation-card");
+        if (!fresh || !cur) return;
+        var tNew = tsOf(fresh), tCur = tsOf(cur);
+        // 单调守卫：当前已有时间戳时，新卡缺失或更旧则跳过（防 CDN 多节点回跳）
+        if (tCur != null && (tNew == null || tNew <= tCur)) return;
+        cur.outerHTML = fresh.outerHTML;
+      })
+      .catch(function () {});
+  }
+  setInterval(swap, 60000);
+})();
+</script>
+  <section class="card" id="direction">
+    <h2><span class="no">3</span>方向性情报板</h2>
+    <h3>正锚点</h3>
+    <div class="anchor-grid">
+      <article class="anchor positive">
+        <span class="label">正锚</span>
+        <strong>OIG · 泽丽 × 悠米是条件式后期核心</strong>
+        <p><span class="source core">本场弹幕</span>18:19–18:32 泽丽相关 21 条、16 名用户、3 房；其中正评簇 8 条、8 名用户、2 房。18:19“后期全是泽丽猫的玩具”，18:20“坩埚出来泽丽死不掉”，18:27“左边想赢，得泽丽 C”，18:31“泽丽不死就有希望”。</p>
+        <p><strong>验证：</strong>需看 G2 后续泽丽装备、生存与团战输出；当前仅为弹幕条件正锚，未证明 OIG 会赢。</p>
+      </article>
+      <article class="anchor positive">
+        <span class="label">正锚</span>
+        <strong>WRB · 蒙多 × 露露 × 小炮的后期成长线</strong>
+        <p><span class="source core">本场弹幕</span>蒙多相关 64 条 / 33 人 / 4 房，小炮 15 条 / 11 人 / 4 房，露露 14 条 / 5 人 / 3 房。18:19“小炮露露后期不怕泽丽猫”，18:27“蒙多很肉，冰女露露克制突进”，18:31“等露露 11 级，左边就难了”，18:33“右边在等蒙多 16”。</p>
+        <p><strong>验证：</strong>若 WRB 稳定拖到蒙多 16 级、露露保住后排，方向才转正；当前是多房条件判断，非已发生胜势。</p>
+      </article>
+    </div>
+    <h3>负锚点</h3>
+    <div class="anchor-grid">
+      <article class="anchor">
+        <span class="label">负锚</span>
+        <strong>OIG · 阿卡丽若打不出作用，压力会回流到泽丽</strong>
+        <p><span class="source core">本场弹幕</span>阿卡丽相关 15 条、14 名用户、4 房；18:24–18:31 可辨负评 5 条、5 名用户、3 房。18:24“没看出选出来作用”，18:26“队长的阿卡丽没声音输一半了”，18:27“对线也没用，边线也打不过”。</p>
+        <p><strong>验证：</strong>若阿卡丽后续切后排、牵制或关键开团成立，该负锚应降级；目前仍是条件判断。</p>
+      </article>
+      <article class="anchor">
+        <span class="label">负锚</span>
+        <strong>WRB · 中野执行与冰女游走存在明显分歧</strong>
+        <p><span class="source core">本场弹幕</span>18:20–18:26 右侧打野被称“太菜/人机/不做事/离谱”，冰女被批“不游走/对线没优势/娘刷”；张处—队伍伤害评价 2 条 / 2 人 / 1 房，957 负评 2 条 / 2 人 / 1 房。18:23 又出现“输赢看冰女”的反向判断。</p>
+        <p><strong>验证：</strong>这是“负评集中、作用判断分歧”，不是 WRB 必输；若冰女先手与中野联动改善，则负锚失配。</p>
+      </article>
+      <article class="anchor">
+        <span class="label">负锚</span>
+        <strong>OIG · 管泽元侧的打野失误被集中放大</strong>
+        <p><span class="source core">本场弹幕</span>“管/管泽元”相关 18 条、11 名用户、4 房；18:23“管失误了”，18:26“被女选手杀 管还不退役吗”由同一用户连续发送 6 次，属单房重复情绪。18:28–18:30 也有“老管舍身抢龙能立大功”的反向期待。</p>
+        <p><strong>验证：</strong>需看后续惩戒、资源控制与团战存活；重复刷屏不增加独立样本置信。</p>
+      </article>
+    </div>
+    <h3>群体共识</h3>
+    <div class="facts">
+      <div class="fact"><b>−5</b><span>规则层净情绪 · 正 33 / 负 38</span></div>
+      <div class="fact"><b>0 / 0</b><span>OIG / WRB 直接队名胜负票</span></div>
+      <div class="fact"><b>684</b><span>弹幕条数 · 278 名用户</span></div>
+      <div class="fact"><b>73</b><span>18:29 密度峰值 · 正 3 / 负 9</span></div>
+    </div>
+    <div class="narrative">
+      <p><span class="source core">本场弹幕</span><span class="source">规则层叙事</span><strong>情绪走势：</strong>18:18 净 +8，18:23 净 −6，18:28 净 −7，窗口整体由偏正转为偏负。转折附近 18:29 出现 73 条峰值，但样本对比赛质量、双方龟缩与个人失误的负评混杂，不能直接换算成某一队胜率。</p>
+      <p><span class="source core">本场弹幕</span><span class="source">规则层叙事</span><strong>共识：</strong>讨论主线是“OIG 靠泽丽拖后期，WRB 靠蒙多/露露/小炮接管后期”。<strong>分歧：</strong>18:27“左边根本不可能翻”与 18:29“左边翻盘了”、18:31“右边赢了”等说法并存；OIG、WRB 直接胜负样本为 0/0，结论为<b>共识不足</b>。</p>
+    </div>
+    <h3>中性候选二次判定（模型复核）</h3>
+    <p class="lead"><span class="source model">模型二次判定</span>规则层 40 条 neutral_salvage 已逐条复核。下表只收留可辨认情绪；表情、数字、纯技术讨论、无对象感叹及无法落到本局的方向内容不强行纳入。</p>
+    <div class="table-wrap mini-table">
+      <table aria-label="中性弹幕二次情绪判定">
+        <thead>
+          <tr><th>北京时间</th><th>候选</th><th>二次判定</th><th>在方向板中的用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>18:18:56</td><td>“EDG 的 AD，你就学吧”</td><td>正评，夸当前 AD 操作可能性高；队别未唯一绑定。</td><td>弱正向；不单独构成 OIG 正锚。</td></tr>
+          <tr><td>18:19:05</td><td>“这么沉闷”</td><td>负向，指向比赛节奏。</td><td>纳入群体氛围，不指向具体队名。</td></tr>
+          <tr><td>18:19:50</td><td>“左边老司机这么肉的前排”</td><td>正评，指向 OIG 塞恩前排承伤。</td><td>支持泽丽后期条件锚，不作为独立胜势。</td></tr>
+          <tr><td>18:21:11</td><td>“957 就是蛆”</td><td>强负评，指向 WRB 中路 957；2 条来自 2 名用户。</td><td>计入 WRB 中路负锚，但只属单房。</td></tr>
+          <tr><td>18:21:15</td><td>“中路真不如出卡牌”</td><td>负评，针对当前中路选角；未唯一绑定队别。</td><td>作为 BP 分歧保留，不进入胜负票。</td></tr>
+          <tr><td>18:21:40</td><td>“左边没节奏，但是右边节奏也不好”</td><td>双向负评；2 条来自同一房 2 名用户。</td><td>支持“双方均未建立稳定执行优势”。</td></tr>
+          <tr><td>18:22:17</td><td>“正常个屁，宙斯蒙多能单杀塞恩”</td><td>负评，质疑当前蒙多的对位操作。</td><td>计入 WRB 蒙多前期负锚。</td></tr>
+          <tr><td>18:23:10</td><td>“张处对队伍伤害太大了”</td><td>强负评，指向 WRB 打野张硕；2 条来自 2 名用户。</td><td>计入 WRB 中野执行负锚；单房。</td></tr>
+          <tr><td>18:26:10</td><td>“被女选手杀，管还不退役吗”</td><td>强负评，指向 OIG 打野管泽元；同一用户连发 6 次。</td><td>计入 OIG 打野负锚；重复不扩置信。</td></tr>
+          <tr><td>18:27:20</td><td>“OIG 独赢五倍，你敢下吗”</td><td>质疑语气，借赔率表达对 OIG 翻盘信心不足；同一用户重复 4 次。</td><td><span class="source">盘口转述</span>只作弱负向心理，未核验报价。</td></tr>
+          <tr><td>18:30:34</td><td>“坐等右边迷路”</td><td>负评，预判 WRB 后续执行失误；同一用户 2 次。</td><td>计入 WRB 执行风险，非赛果。</td></tr>
+          <tr><td>18:32:03–18:33:26</td><td>“比 GEN 还龟 / 都看 GEN 看多了”</td><td>负评，指向双方节奏与保守打法。</td><td>纳入群体氛围，不指向单一队。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>灰信号条件预测</h3>
+    <div class="condition">
+      <p><span class="source core">本场弹幕</span><span class="source">盘口</span><strong>条件预测：</strong>若“开始演了/演起来了”后续能与同一对象的连续异常阵亡、无压资源放弃或团战脱节反复重合，则风险优先指向该对象所在侧；当前两次质疑均无明确对象，不能指向 OIG 或 WRB 胜负。</p>
+      <p><span class="source">盘口</span><span class="source core">本场弹幕</span><strong>盘口对照：</strong>规则层 odds_discussion 计数为 0；仅见观众转述“OIG 独赢五倍”，无权威报价、时间序列与成交量，不能据此生成反手机会。</p>
+    </div>
+  </section>
+  <section class="card" id="gray">
+    <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+    <p class="lead"><span class="source core">本场弹幕</span>规则层命中 1 条，人工复核另见 1 条相邻质疑。两条均为单房、单条或短时情绪，没有多房共振、持续异常事件或盘口重合，风险等级均为“低”。</p>
+    <article class="risk">
+      <div class="risk-head">
+        <b>观众质疑，非结论</b><span>指向：不明</span><span>风险：低</span>
+      </div>
+      <p><span class="source core">本场弹幕</span>18:23:10：“开始演了？”（赛事房）</p>
+      <p>没有点名选手或队伍，规则层仅作灰信号候选；不证明假赛、剧本或放水。</p>
+    </article>
+    <article class="risk">
+      <div class="risk-head">
+        <b>观众质疑，非结论</b><span>指向：不明</span><span>风险：低</span>
+      </div>
+      <p><span class="source core">本场弹幕</span><span class="source model">模型二次判定</span>18:25:48：“演起来了”（赛事房）</p>
+      <p>与上一条相隔约 2 分 38 秒、仍无对象和行为证据；保留为风险标注，不升级为局内异常结论。</p>
+    </article>
+    <p class="note"><span class="source core">本场弹幕</span>“收/放/送”等词在本窗口可能指团战收下、资源放掉或普通失误，存在语义歧义，未硬套为灰信号。所有灰信号只作风险标注与后续盘口对照，不构成违规事实认定。</p>
+  </section>
+  <footer class="footer">
+    <span>数据源：本场虎牙弹幕切片 · 规则层 G2 MID intel JSON · 同场 G2 BP 线索</span>
+    <span>采集截止 18:34（北京） · 页面生成 2026-12-05 18:36（北京）</span>
+  </footer>
 </main>
-<footer>弹幕情报库 · 会员内容采用服务端鉴权；比赛结束后自动转为免费复盘。</footer>
-<script>(function(){var a=document.getElementById('memberLogin');if(!a)return;var serverOrigin="https://abstracts-they-virtue-glad.trycloudflare.com";var current=location.hostname;var isServer=current==='localhost'||current==='127.0.0.1'||current==="abstracts-they-virtue-glad.trycloudflare.com";a.href=isServer?a.dataset.localLogin:a.dataset.serverLogin;})();</script>
-</body>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
 </html>
