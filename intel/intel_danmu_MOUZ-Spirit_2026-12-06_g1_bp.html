@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOUZ vs Spirit · G1 局中弹幕情报快照</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5ea;
+      --soft: #f0f0f3;
+      --accent: #0071e3;
+      --accent-soft: #e8f2ff;
+      --warn: #b54708;
+      --warn-soft: #fff4e8;
+      --neg: #b42318;
+      --neg-soft: #fff1f0;
+      --pos: #137333;
+      --pos-soft: #edf8f0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 28px 16px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: min(980px, 100%); margin: 0 auto; }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .02);
+    }
+    .hero { padding: 28px; margin-bottom: 16px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -.02em;
+    }
+    .node {
+      margin: 8px 0 16px;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 4px rgba(181, 71, 8, .10);
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .pill.single { background: var(--warn-soft); color: var(--warn); }
+    .pill.multi { background: var(--pos-soft); color: var(--pos); }
+    .pill.negative { background: var(--neg-soft); color: var(--neg); }
+    .pill.pending { background: var(--accent-soft); color: var(--accent); }
+    .progress {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fafafc;
+      color: #3a3a3c;
+      font-size: 14px;
+    }
+    .progress strong { color: var(--ink); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--soft);
+    }
+    .metric .k { color: var(--sub); font-size: 11px; margin-bottom: 3px; }
+    .metric .v { font-size: 13px; font-weight: 700; }
+    .source-note {
+      margin-top: 12px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    section.card {
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.32;
+      letter-spacing: -.01em;
+    }
+    h2 .no {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      margin-top: 1px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .lead {
+      margin: 0 0 14px;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .subhead {
+      margin: 18px 0 8px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .subhead:first-of-type { margin-top: 0; }
+    .map-card, .consensus, .system-slot, .note-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fafafc;
+      border: 1px solid var(--line);
+    }
+    .map-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .map-side { min-width: 0; }
+    .team {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 650;
+      margin-bottom: 3px;
+    }
+    .map-name { font-size: 18px; font-weight: 780; }
+    .map-meta { margin-top: 4px; color: var(--sub); font-size: 12px; }
+    .roster {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .roster-team {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--soft);
+      font-size: 13px;
+    }
+    .roster-team b { display: block; margin-bottom: 3px; }
+    .roster-team span { color: var(--sub); }
+    .system-slot {
+      color: var(--sub);
+      font-size: 13px;
+      background: var(--accent-soft);
+      border-color: #cfe5ff;
+    }
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .signal {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .signal.pos { box-shadow: inset 3px 0 0 var(--pos); }
+    .signal.neg { box-shadow: inset 3px 0 0 var(--neg); }
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .signal-title { font-size: 15px; font-weight: 780; }
+    .signal p { margin: 0 0 8px; font-size: 13px; }
+    .signal dl {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 4px 8px;
+      margin: 10px 0 0;
+      font-size: 12px;
+    }
+    .signal dt { color: var(--sub); }
+    .signal dd { margin: 0; }
+    .consensus { margin-top: 12px; }
+    .consensus-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .consensus-title { font-size: 15px; font-weight: 780; }
+    .bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .bar-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .bar-line {
+      height: 7px;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .bar-line i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+    }
+    .bar-pos i { width: 69.2%; background: var(--pos); }
+    .bar-neg i { width: 30.8%; background: var(--neg); }
+    .judgement {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px dashed #c7c7cc;
+      font-size: 12.5px;
+    }
+    .conditional {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--warn-soft);
+      color: #6b3210;
+      font-size: 13px;
+    }
+    .gray-list {
+      display: grid;
+      gap: 10px;
+    }
+    .gray {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #f0d7bd;
+      background: #fffaf4;
+    }
+    .gray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .gray-title { font-size: 14px; font-weight: 750; }
+    .risk {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff0dd;
+      color: var(--warn);
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .gray p { margin: 4px 0; font-size: 13px; }
+    .discipline {
+      margin: 12px 0 0;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .src {
+      display: inline-block;
+      margin-right: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--sub);
+      font-size: 10.5px;
+      font-weight: 650;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .src.core { background: var(--accent-soft); color: var(--accent); }
+    .src.model { background: #f2ecff; color: #6246a8; }
+    .src.history { background: #f2f2f7; color: #55555b; }
+    .src.gray { background: var(--warn-soft); color: var(--warn); }
+    details {
+      margin-top: 10px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+    details p { margin: 7px 0 0; }
+    footer {
+      max-width: 980px;
+      margin: 20px auto 0;
+      padding: 0 4px;
+      color: var(--sub);
+      font-size: 11.5px;
+    }
+    @media (max-width: 760px) {
+      body { padding: 16px 10px 40px; }
+      .hero, section.card { padding: 19px 16px; border-radius: 17px; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .signal-grid, .map-card, .roster { grid-template-columns: 1fr; }
+      .bars { grid-template-columns: 1fr; }
+      h2 { font-size: 18px; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">MOUZ-Spirit 2026-12-06 g1 bp</b></div>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">CS2 · PGL Major Singapore Stage 3 · BO3</div>
+      <h1>MOUZ vs Spirit · G1 局中弹幕情报快照</h1>
+      <div class="node">G1｜BP 后/开局（EARLY-GAME）</div>
+      <div class="status-row">
+        <span class="status">局中·非终局，结果待定</span>
+        <span class="pill pending">弹幕口径</span>
+        <span class="pill">第 1 小局</span>
+        <span class="pill">采集截止 20:32（北京）</span>
+      </div>
+      <p class="progress">
+        <strong>当前进度（弹幕口径）：</strong>20:25（12:25 UTC）弹幕确认 Spirit 拿下手枪局；
+        20:27（12:27 UTC）出现 Ancient / Mirage 的单条选图口径；20:30–20:32（12:30–12:32 UTC）
+        讨论转入首个长枪与经济回合，Spirit 的对枪和 donk 依赖问题被集中质疑。
+        规则层未给出可靠回合比分，具体比分保持“待定”。
+      </p>
+      <div class="grid">
+        <div class="metric">
+          <div class="k">数据窗口（北京 / UTC）</div>
+          <div class="v">20:20–20:32<br><small>12:20–12:32 UTC</small></div>
+        </div>
+        <div class="metric">
+          <div class="k">弹幕样本</div>
+          <div class="v">2,311 条 · 1,112 用户</div>
+        </div>
+        <div class="metric">
+          <div class="k">平均密度</div>
+          <div class="v">约 191 条/分钟</div>
+        </div>
+        <div class="metric">
+          <div class="k">实际数据源</div>
+          <div class="v">虎牙 2 路<br><small>CSBOY 官方、CSBOY-Mo</small></div>
+        </div>
+      </div>
+      <div class="source-note">
+        覆盖缺口：本切片未纳入默认采集集中的 BLAST 官方直播源，也未纳入 KICK 等跨平台源；
+        因此除标注“两路”外，其余方向信号均按单源待验证处理。核心地图与情绪依据来自本场弹幕。
+      </div>
+    </header>
+    <section class="card" id="bp">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="lead">
+        本段只记录窗口内实际出现的选图讨论。弹幕所述地图与“队伍×地图”强弱均不是官方选图结论。
+      </p>
+      <div class="map-card">
+        <div class="map-side">
+          <div class="team">Spirit · 弹幕口径</div>
+          <div class="map-name">Ancient（遗迹）</div>
+          <div class="map-meta">
+            <span class="src core">本场弹幕</span>
+            20:27（12:27 UTC）单条明确提及；
+            <span class="pill single">单源待验证</span>
+          </div>
+        </div>
+        <div class="map-side">
+          <div class="team">MOUZ · 弹幕口径</div>
+          <div class="map-name">Mirage（荒漠迷城）</div>
+          <div class="map-meta">
+            <span class="src core">本场弹幕</span>
+            20:27（12:27 UTC）同一口径提及；
+            <span class="pill single">弹幕口径·待官方</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>查看选图口径的脱敏样本</summary>
+        <p>中文意译：Spirit 选 Ancient、MOUZ 选 Mirage（同一条弹幕，20:27）。</p>
+      </details>
+      <div class="subhead">BP 过程与情绪</div>
+      <p style="margin:0;font-size:13px">
+        <span class="src core">本场弹幕</span>
+        20:20–20:27（12:20–12:27 UTC）共出现 35 条地图相关提及、25 个用户，
+        但前半段大量讨论 Dust2 / Nuke / Ancient 的可能性，不能回填成实际禁选顺序。
+        20:27 后口径收束到 Spirit = Ancient、MOUZ = Mirage，随后出现双方互相针对选图、
+        可能打图三的观众判断；这些仍属弹幕推论。
+        <span class="pill single">单源待验证</span>
+      </p>
+      <div class="subhead">本局选手名单（对位索引，非选图证据）</div>
+      <div class="roster">
+        <div class="roster-team">
+          <b>MOUZ</b>
+          <span>xelex · Spinx · torzsi · PR · xertioN</span>
+          <div><span class="src">系统名单</span> 待官方画面 / 赛事数据复核</div>
+        </div>
+        <div class="roster-team">
+          <b>Spirit</b>
+          <span>donk · magixx · sh1ro · tN1R · zont1x</span>
+          <div><span class="src">系统名单</span> 待官方画面 / 赛事数据复核</div>
+        </div>
+      </div>
+      <div class="subhead">BP 后战绩情报</div>
+      <div class="note-box">
+        <span class="src core">本场弹幕</span>
+        <strong>无战绩情报提及。</strong>
+        窗口内仅有“沙二最近一把没赢”“绿龙沙二根本打不过老鼠”等未明确归属或无法映射到本局
+        Ancient / Mirage 的说法，因此不把它们包装成队伍×地图历史战绩。
+      </div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">MOUZ</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:12%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">12%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">Spirit</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:88%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">88%</span></div><div class="note">近 5 分钟胜负弹幕 8 条，实时随弹幕更新，两队相加恒为 100%。</div><div class="note" data-sit-ts="1796560521" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 20:35:21（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">MOUZ</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">torzsi</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.8</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">7人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">PR</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.7</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">6人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">xertioN</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.4</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">5人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">xelex</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">8.2</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">9人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Spinx</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">6.8</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">8人评</span></div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">Spirit</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">donk</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">9.2</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">19人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">sh1ro</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">9.2</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">10人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">zont1x</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.7</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">9人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">magixx</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.4</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">10人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">tN1R</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">7.6</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">9人评</span></div></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 远古遗迹</div><div class="note" data-rat-ts="1796560521" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 20:35:21（北京时间）</div><!-- SITUATION:RATINGS:END --></div><script>
+(function () {
+  if (window.__sitPoll) return;
+  window.__sitPoll = true;
+  function tsOf(el) {
+    if (!el) return null;
+    var w = el.querySelector("[data-sit-ts]");
+    var r = el.querySelector("[data-rat-ts]");
+    var tw = w ? (+w.getAttribute("data-sit-ts") || 0) : 0;
+    var tr = r ? (+r.getAttribute("data-rat-ts") || 0) : 0;
+    var t = Math.max(tw, tr);
+    return t > 0 ? t : null;
+  }
+  function swap() {
+    fetch(window.location.href.split("#")[0], { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var fresh = doc.getElementById("situation-card");
+        var cur = document.getElementById("situation-card");
+        if (!fresh || !cur) return;
+        var tNew = tsOf(fresh), tCur = tsOf(cur);
+        // 单调守卫：当前已有时间戳时，新卡缺失或更旧则跳过（防 CDN 多节点回跳）
+        if (tCur != null && (tNew == null || tNew <= tCur)) return;
+        cur.outerHTML = fresh.outerHTML;
+      })
+      .catch(function () {});
+  }
+  setInterval(swap, 60000);
+})();
+</script>
+    <section class="card" id="direction">
+      <h2><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+      <p class="lead">
+        方向只服务当前小局观察；所有“看好/看衰”均来自本场弹幕，赛后才能回填应验。
+      </p>
+      <div class="signal-grid">
+        <article class="signal pos">
+          <div class="signal-head">
+            <div class="signal-title">正锚点 · Spirit 手枪局</div>
+            <span class="pill single">单源待验证</span>
+          </div>
+          <p>
+            <span class="src core">本场弹幕</span>
+            20:25–20:31（12:25–12:31 UTC）共 6 条、6 个用户提及手枪局；
+            其中 20:25（12:25 UTC）直接出现“拿下手枪局”，20:26（12:26 UTC）又有
+            “绿龙手枪可以”的回看确认，后段同时夹杂反讽。
+          </p>
+          <dl>
+            <dt>对象</dt><dd>Spirit</dd>
+            <dt>依据</dt><dd>手枪局处理与 sh1ro / 残局发挥被集中称赞</dd>
+            <dt>时间</dt><dd>20:25–20:31（北京）</dd>
+            <dt>验证</dt><dd>手枪局短项已发生；完整局分待回填</dd>
+          </dl>
+        </article>
+        <article class="signal pos">
+          <div class="signal-head">
+            <div class="signal-title">正锚点 · MOUZ 长枪压力</div>
+            <span class="pill single">单源待验证</span>
+          </div>
+          <p>
+            <span class="src core">本场弹幕</span>
+            20:30–20:31（12:30–12:31 UTC）长枪相关讨论中，
+            “长枪局原形毕露”“长枪局立刻就输”等 19 条集中指向 Spirit 对枪乏力，
+            构成对 MOUZ 的条件性正锚。
+          </p>
+          <dl>
+            <dt>对象</dt><dd>MOUZ</dd>
+            <dt>依据</dt><dd>Spirit 首段长枪局被观众认为对枪、残局均落下风</dd>
+            <dt>时间</dt><dd>20:30–20:31（北京）</dd>
+            <dt>验证</dt><dd>仅单路基线；等待完整回合与比分</dd>
+          </dl>
+        </article>
+        <article class="signal neg">
+          <div class="signal-head">
+            <div class="signal-title">负锚点 · Spirit 对 donk 的依赖</div>
+            <span class="pill multi">两路共振</span>
+          </div>
+          <p>
+            <span class="src core">本场弹幕</span>
+            20:30–20:32（12:30–12:32 UTC）共 17 条、12 个用户、两路直播间出现
+            “donk 一死就不会打 / 没了 donk 不成队”一类同向判断，负锚形成速度最快。
+          </p>
+          <dl>
+            <dt>对象</dt><dd>Spirit</dd>
+            <dt>依据</dt><dd>donk 被击杀后，进攻突破与残局衔接被认为同时失灵</dd>
+            <dt>时间</dt><dd>20:30–20:32（北京）</dd>
+            <dt>验证</dt><dd>待图一结束；若多回合复现则升级</dd>
+          </dl>
+        </article>
+        <article class="signal neg">
+          <div class="signal-head">
+            <div class="signal-title">负锚点 · Spirit × Ancient 选择争议</div>
+            <span class="pill single">弹幕口径·待官方</span>
+          </div>
+          <p>
+            <span class="src core">本场弹幕</span>
+            20:20–20:27（12:20–12:27 UTC）持续出现“选遗迹不保”“绿龙还敢选遗迹”等疑问；
+            但实际地图只在 20:27 出现单条明确口径，证据不足以判成官方 BP 失误。
+          </p>
+          <dl>
+            <dt>对象</dt><dd>Spirit / Ancient</dd>
+            <dt>依据</dt><dd>观众担忧地图熟练度与对位，不是已证实的战绩</dd>
+            <dt>时间</dt><dd>20:20–20:27（北京）</dd>
+            <dt>验证</dt><dd>待官方地图确认与图一结果</dd>
+          </dl>
+        </article>
+      </div>
+      <div class="consensus">
+        <div class="consensus-head">
+          <div class="consensus-title">群体共识 · 情绪偏正，但胜负方向明显分歧</div>
+          <span class="pill pending">样本量 2,311</span>
+        </div>
+        <div class="bars">
+          <div class="bar-box bar-pos">
+            <strong>正向情绪 74</strong>
+            <div class="bar-line"><i></i></div>
+          </div>
+          <div class="bar-box bar-neg">
+            <strong>负向情绪 33</strong>
+            <div class="bar-line"><i></i></div>
+          </div>
+        </div>
+        <p>
+          <span class="src core">本场弹幕</span>
+          叙事净值为 +41，但方向口径并不一致：Spirit “稳了 / 冠军”表述 10 条、5 个用户；
+          MOUZ “2:0 / 暴打”表述 9 条、6 个用户；“Spirit 回家”叙事 43 条、14 个用户，
+          其中含同一用户连续刷屏。结论是<strong>方向共识不足、分歧显著</strong>，不能把
+          重复刷屏折算成高置信共识。
+        </p>
+        <div class="judgement">
+          <span class="src model">模型二次判定</span>
+          短时连发的“666 / 牛逼 / donk 回来了”是真实夸赞，纳入 Spirit·donk 的正向回合情绪；
+          “绿龙和猎鹰一起回家”是带明确方向的看衰表达，纳入 Spirit 负向锚点。
+          该表达被同一用户高频复读，单独出现时不升级为群体共识。
+        </div>
+      </div>
+      <div class="conditional">
+        <strong>灰信号条件预测（非结论）：</strong>
+        若“Spirit 选图摆烂 / 回合故意漏烟”后续被更多独立信号兑现，短线指向 Spirit 继续丢分；
+        若“绿龙剧本归来”兑现，则指向 Spirit 后段反转。两条均为互斥条件，只有赛后结果能验证。
+        <span class="src gray">观众质疑</span>
+        <span class="pill pending">待局末回填</span>
+      </div>
+    </section>
+    <section class="card" id="gray">
+      <h2><span class="no">4</span>灰信号汇总（风险 · 观众质疑非结论）</h2>
+      <p class="lead">
+        规则层本窗口聚合 12 条灰信号；人工复核同词面为 14 条原始命中、13 个用户，
+        样本主要落在虎牙 CSBOY 官方一路。
+        下面按质疑主题归并；任何一条都不构成假赛、操盘或赛果证据。
+      </p>
+      <div class="gray-list">
+        <article class="gray">
+          <div class="gray-head">
+            <div class="gray-title">选图与回合操作被指故意</div>
+            <span class="risk">风险：低–中</span>
+          </div>
+          <p>
+            <span class="src gray">观众质疑，非结论</span>
+            <strong>指向对象：Spirit</strong>。20:20–20:27（12:20–12:27 UTC）
+            出现“选沙二纯属故意摆烂 / 白送”“故意留缝 / 故意这么丢的烟”等说法。
+          </p>
+          <p><strong>盘口对照：</strong>仅作风险观察；若后续独立回合继续同向，才评估价格失真。</p>
+        </article>
+        <article class="gray">
+          <div class="gray-head">
+            <div class="gray-title">“地狱归来 / BLG 剧本”叙事</div>
+            <span class="risk">风险：低</span>
+          </div>
+          <p>
+            <span class="src gray">观众质疑，非结论</span>
+            <strong>指向对象：Spirit</strong>。20:27–20:32（12:27–12:32 UTC）
+            出现“地狱归来剧本 / BLG 剧本”等复读，属于反转叙事玩梗，未见多路共振。
+          </p>
+          <p><strong>条件含义：</strong>若兑现，只提示 Spirit 后段反转剧本；不能反推当前胜负。</p>
+        </article>
+        <article class="gray">
+          <div class="gray-head">
+            <div class="gray-title">“买了？”与主播相关质疑</div>
+            <span class="risk">风险：低</span>
+          </div>
+          <p>
+            <span class="src gray">观众质疑，非结论</span>
+            <strong>指向对象：解说 / 直播端，非队伍赛果</strong>。20:26–20:31
+            （12:26–12:31 UTC）出现“买了？”以及针对主播的“是不是买了输”。
+          </p>
+          <p><strong>条件含义：</strong>没有队伍级证据，不映射 LONG / SHORT 方向，仅记录流言风险。</p>
+        </article>
+        <article class="gray">
+          <div class="gray-head">
+            <div class="gray-title">导播与视角异常被指故意</div>
+            <span class="risk">风险：低</span>
+          </div>
+          <p>
+            <span class="src gray">观众质疑，非结论</span>
+            <strong>指向对象：导播 / 转播端</strong>。20:23（12:23 UTC）
+            出现“导播故意的吧”的单条质疑，缺少后续共振。
+          </p>
+          <p><strong>条件含义：</strong>不指向 MOUZ 或 Spirit 的赛果，只保留转播完整性风险。</p>
+        </article>
+      </div>
+      <p class="discipline">
+        纪律：灰信号只作风险标注与盘口对照素材，不写成实锤；不据此判断假赛、剧本或比赛胜负。
+      </p>
+    </section>
+  </main>
+  <footer>
+    数据：本场弹幕切片 2,311 条 · 窗口 2026-12-06 20:20–20:32（北京；12:20–12:32 UTC） ·
+    节点 G1 EARLY-GAME · 局中非终局，结果待定。
+  </footer>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
