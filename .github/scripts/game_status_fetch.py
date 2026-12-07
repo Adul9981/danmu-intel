@@ -180,6 +180,9 @@ _HUPU_LOL_SKIP_KEYS = ("lck", "lpl", "lec", "lcp")
 # 是否放行由 _hupu_skip_lol 结合 team_names.json 可用性决定（可用则放行并去重，
 # 否则跳过宁缺勿重，避免跨源重复行）。
 _HUPU_WORLDS_KEYS = ("全球总决赛", "world championship", "worlds", "瑞士轮", "swiss")
+# 娱乐/非职业赛事（解说杯等）恒跳过——非职业队伍未登记，纳入会导致「队伍/选手分不出来」，
+# 且无 Polymarket 盘口、无交易情报价值（教训：2026-12-07 LCC 解说主持杯 GBS/WRB 等娱乐队）。
+_HUPU_LOL_ENTERTAINMENT_KEYS = ("lcc", "解说杯", "解说主持杯")
 
 
 def _hupu_iso(ms) -> str:
@@ -318,6 +321,8 @@ def _hupu_skip_lol(tournament: str) -> bool:
     t = (tournament or "").lower()
     if any(k in t for k in _HUPU_LOL_SKIP_KEYS):
         return True
+    if any(k in t for k in _HUPU_LOL_ENTERTAINMENT_KEYS):
+        return True  # 娱乐赛（解说杯/LCC）非职业，不纳入
     if any(k in t for k in _HUPU_WORLDS_KEYS):
         return not _team_canon()
     return False
