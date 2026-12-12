@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G2 vs Natus Vincere · G1 局中弹幕情报快照</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --sub: #6e6e73;
+    --muted: #8e8e93;
+    --line: #e5e5ea;
+    --soft: #f8f8fa;
+    --accent: #0071e3;
+    --accent-soft: #eaf3ff;
+    --warn: #8a5a12;
+    --warn-soft: #fff8eb;
+    --risk: #a33b32;
+    --risk-soft: #fff4f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.62;
+    padding: 24px 12px 54px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  .hero, .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+  }
+  .hero { padding: 26px 28px 22px; }
+  .eyebrow { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .b-live { background: var(--risk-soft); color: var(--risk); }
+  .b-accent { background: var(--accent-soft); color: var(--accent); }
+  .b-neutral { background: #f1f1f3; color: #55555a; }
+  h1 { font-size: 28px; line-height: 1.22; letter-spacing: -.5px; }
+  .subtitle { color: var(--sub); font-size: 13px; margin-top: 7px; }
+  .status-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    border: 1px solid #f1d3ce;
+    background: var(--risk-soft);
+    border-radius: 13px;
+    padding: 11px 14px;
+    color: #6f261f;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .status-alert .dot {
+    flex: 0 0 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: var(--risk);
+  }
+  .status-detail {
+    display: block;
+    margin-top: 2px;
+    color: #87534d;
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .source-alert {
+    margin-top: 11px;
+    border-left: 3px solid var(--warn);
+    background: var(--warn-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 12px;
+    color: #70451e;
+    font-size: 12px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .meta-item {
+    min-width: 0;
+    background: var(--soft);
+    border-radius: 11px;
+    padding: 9px 11px;
+  }
+  .meta-item .k { color: var(--muted); font-size: 10.5px; }
+  .meta-item .v {
+    font-size: 12.5px;
+    font-weight: 680;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+  .card { padding: 20px 22px; margin: 13px 0; }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 750;
+    margin-bottom: 14px;
+  }
+  h2 .no {
+    flex: 0 0 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  h3 { font-size: 13px; margin: 13px 0 7px; }
+  h3:first-of-type { margin-top: 0; }
+  p, li { font-size: 13px; }
+  ul { padding-left: 20px; }
+  li + li { margin-top: 5px; }
+  .note { color: var(--sub); font-size: 12px; margin-top: 7px; }
+  .source {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f1f3f6;
+    color: #55555a;
+    font-size: 10.5px;
+    font-weight: 680;
+  }
+  .source.inline { margin: 0 0 0 4px; }
+  .empty, .evidence {
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .empty { background: var(--soft); border: 1px solid var(--line); }
+  .empty strong, .evidence strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .evidence { background: #f5f9ff; border: 1px solid #cbdff4; }
+  .source-gap {
+    margin-top: 10px;
+    border-left: 3px solid var(--warn);
+    background: var(--warn-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 9px 12px;
+    color: #70451e;
+    font-size: 12px;
+  }
+  .anchor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .anchor {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: var(--soft);
+  }
+  .anchor .label {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 780;
+    margin-bottom: 4px;
+  }
+  .anchor strong { font-size: 14px; }
+  .anchor dl {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 2px 7px;
+    margin-top: 8px;
+    font-size: 11.5px;
+  }
+  .anchor dt { color: var(--muted); }
+  .anchor dd { color: #4f4f54; }
+  .divider { height: 1px; background: var(--line); margin: 15px 0; }
+  .consensus {
+    border: 1px solid #dbe5f5;
+    background: #f5f9ff;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .consensus strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .time-step {
+    background: #fff;
+    border: 1px solid #dbe5f5;
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .time-step b { display: block; color: var(--accent); font-size: 11.5px; }
+  .time-step span { color: #55555a; font-size: 11.5px; }
+  .discipline {
+    margin-top: 10px;
+    border-left: 3px solid var(--risk);
+    background: var(--risk-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 9px 12px;
+    color: #6d302b;
+    font-size: 12px;
+  }
+  details {
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fcfcfd;
+    overflow: hidden;
+  }
+  summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    color: #4f4f54;
+    font-size: 12px;
+    font-weight: 680;
+  }
+  .audit-wrap { overflow-x: auto; padding: 0 10px 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td {
+    padding: 7px 8px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 680; white-space: nowrap; }
+  td.time { white-space: nowrap; color: var(--sub); }
+  td.verdict { color: var(--warn); font-weight: 680; }
+  td.include { color: var(--accent); font-weight: 700; }
+  .system {
+    border: 1px dashed #c7d8ee;
+    background: #f5f9ff;
+    border-radius: 12px;
+    padding: 18px 15px;
+    text-align: center;
+    color: #5d6f86;
+    font-size: 12.5px;
+  }
+  .system b { display: block; color: var(--accent); margin-bottom: 3px; }
+  .gray-card {
+    border: 1px solid #f0d4cf;
+    border-radius: 12px;
+    background: #fffafa;
+    padding: 13px 14px;
+  }
+  .gray-card strong { display: block; font-size: 14px; }
+  .risk-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 8px 0;
+  }
+  .risk-tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: var(--risk-soft);
+    color: var(--risk);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .foot {
+    color: var(--sub);
+    font-size: 11px;
+    text-align: center;
+    margin-top: 17px;
+    padding: 0 12px;
+    overflow-wrap: anywhere;
+  }
+  .foot code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #55555a;
+  }
+  @media (max-width: 700px) {
+    body { padding: 14px 8px 40px; }
+    .hero { padding: 20px 18px; border-radius: 16px; }
+    h1 { font-size: 23px; }
+    .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 17px 16px; }
+    .anchor-grid, .timeline { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">G2-Natus Vincere 2026-12-12 g1 bp</b></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">
+      <span class="badge b-live">局中·非终局</span>
+      <span class="badge b-live">结果待定</span>
+      <span class="badge b-accent">G1 · BP 后/开局 · EARLY-GAME</span>
+      <span class="badge b-neutral">弹幕口径</span>
+    </div>
+    <h1>G2 vs Natus Vincere · 第 1 小局</h1>
+    <p class="subtitle">G2 Esports vs Natus Vincere · 2026-12-12 · slug：cs2-g2-navi-2026-12-12</p>
+    <div class="status-alert" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        局中·非终局，结果待定
+        <span class="status-detail">当前为第 1 小局 BP 后/开局快照；进度只代表弹幕口径，不替代官方比分、地图或结算。</span>
+      </div>
+    </div>
+    <div class="source-alert">
+      <b>采集口径限制：</b>窗口内 1,148 条弹幕中，仅 75 条直接提及 G2/NAVI（57 个昵称，占 6.5%）。Spirit、FURIA 等其他队伍闲谈抬高了整体情绪，不能用全窗“正 67 / 负 36”直接代替本场共识。
+    </div>
+    <div class="source-alert">
+      <b>共享源提示：</b>本窗口文本亦出现在同一直播房间的更长历史切片中，当前无法从采集层证明跨赛事完全隔离。以下结论只采信直接点名本场队伍、对象与语境可闭合的语句；地图、阵容与结果仍以官方为准。
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="k">弹幕采集截止</div>
+        <div class="v">17:12（北京）</div>
+      </div>
+      <div class="meta-item">
+        <div class="k">数据窗口</div>
+        <div class="v">17:00–17:12（北京）<br><span class="note">UTC 09:00–09:12</span></div>
+      </div>
+      <div class="meta-item">
+        <div class="k">实际来源</div>
+        <div class="v">虎牙 CSBOY 官方 1,074 条 / CSBOY-Mo 74 条</div>
+      </div>
+      <div class="meta-item">
+        <div class="k">源完整度</div>
+        <div class="v">2 路已采；BLAST 官方、KICK 未出现</div>
+      </div>
+    </div>
+  </header>
+  <section class="card" id="bp-anchor">
+    <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+    <div class="empty">
+      <strong>地图禁选：待官方确认</strong>
+      本窗口仍有人询问“地图是啥”“图一是什么”，说明弹幕层没有形成可确认的当前地图。把 NAVI × Mirage、Nuke 的讨论当作实际选图会越过证据边界。
+      <span class="source">证据来源：本场弹幕 · 17:00–17:07 · 弹幕口径·待官方</span>
+    </div>
+    <h3>可保留的地图讨论</h3>
+    <ul>
+      <li>
+        17:04（北京）有人质疑“NAVI 为什么不选 Nuke，这 BP 有问题”，属于对禁选决策的负向评价；原句没有确认 Nuke 为本图，也没有给出完整图池上下文。
+        <span class="source">证据来源：本场弹幕 · 单源待验证 · 弹幕口径·待官方</span>
+      </li>
+      <li>
+        17:02 出现“NAVI 米垃圾赢不了”，17:07 出现“NAVI 的米垃圾很看状态”。两句都是观众对 Mirage 的条件式印象，且前后略有分歧，不能当作实际选图或队伍×地图历史战绩。
+        <span class="source">证据来源：本场弹幕 · 2 条 / 2 个昵称 · 单源待验证</span>
+      </li>
+    </ul>
+    <div class="evidence" style="margin-top:12px">
+      <strong>BP 后战绩情报：无战绩情报提及</strong>
+      当前窗口没有出现“G2 / NAVI × 具体地图”的可核对历史胜率、连胜、零封或近况战绩句。唯一接近战绩的“G2 手枪局胜率比 NAVI 高，但长枪局……”是阶段强弱评价，不是地图战绩。
+      <span class="source">证据来源：本场弹幕 · 已检索 17:00–17:12 · 无有效战绩样本</span>
+    </div>
+    <div class="source-gap">
+      <b>来源缺口：</b>按当前 CS2 默认采集集，预期还包含 BLAST 官方与 KICK 来源；本次实际仅见两路虎牙。缺口意味着 BP/地图的跨源共振尚未成立，需等官方地图与另一来源补齐后升级置信。
+    </div>
+  </section>
+  <section class="card" id="situation">
+    <h2><span class="no">2</span>比赛局势（系统注入，本段不写）</h2>
+    <div class="system">
+      <b>系统注入位 · AI 不写</b>
+      本段保留给规则层注入两队胜率与队员评分；本快照不生成 AI 局势判断。
+    </div>
+  </section>
+  <section class="card" id="direction">
+    <h2><span class="no">3</span>方向性情报板（正锚×负锚×共识×灰信号条件预测）</h2>
+    <h3>正锚点 · 看好谁赢</h3>
+    <div class="anchor-grid">
+      <article class="anchor">
+        <div class="label">正向 · NAVI</div>
+        <strong>NAVI 开局主动性与备赛状态获得肯定</strong>
+        <dl>
+          <dt>对象</dt><dd>NAVI</dd>
+          <dt>依据</dt><dd>“打这么凶”“变化有点大，不墨迹”“备赛真的强”“BO5 有优势”</dd>
+          <dt>时间</dt><dd>17:09–17:11（北京）</dd>
+          <dt>验证</dt><dd>待定；需结合官方比分与后续长枪局</dd>
+          <dt>来源</dt><dd>本场弹幕；模型二次判定；单平台 2 房，单源待验证</dd>
+        </dl>
+        <span class="source">证据来源：本场弹幕 · 4 条正向评价 / 4 个昵称</span>
+      </article>
+      <article class="anchor">
+        <div class="label">阶段性正向 · G2</div>
+        <strong>G2 手枪局与教练调整获得早期正向评价</strong>
+        <dl>
+          <dt>对象</dt><dd>G2</dd>
+          <dt>依据</dt><dd>“状态可以”“手枪局打得可以”“教练会调节整队”</dd>
+          <dt>时间</dt><dd>17:01–17:04（北京）</dd>
+          <dt>验证</dt><dd>待定；17:08 后被长枪局负向评价覆盖</dd>
+          <dt>来源</dt><dd>本场弹幕；模型二次判定；单源待验证</dd>
+        </dl>
+        <span class="source">证据来源：本场弹幕 · 3 条正向评价 / 3 个昵称</span>
+      </article>
+    </div>
+    <h3>负锚点 · 看衰谁输</h3>
+    <div class="anchor-grid">
+      <article class="anchor">
+        <div class="label">负向 · G2</div>
+        <strong>G2 长枪局、道具与当前地图表现被集中看衰</strong>
+        <dl>
+          <dt>对象</dt><dd>G2</dd>
+          <dt>依据</dt><dd>“长枪打不过”“道具丢哪去了”“这图有点菜”“还是菜”</dd>
+          <dt>时间</dt><dd>17:08–17:10（北京）</dd>
+          <dt>验证</dt><dd>待定；尚无官方比分或经济数据交叉验证</dd>
+          <dt>来源</dt><dd>本场弹幕；两路虎牙；仍属单平台待验证</dd>
+        </dl>
+        <span class="source">证据来源：本场弹幕 · 4 条负向评价 / 4 个昵称</span>
+      </article>
+      <article class="anchor">
+        <div class="label">负向 · NAVI</div>
+        <strong>NAVI 的地图禁选与水友图状态受到质疑</strong>
+        <dl>
+          <dt>对象</dt><dd>NAVI</dd>
+          <dt>依据</dt><dd>“不选 Nuke，BP 有问题”“米垃圾赢不了 / 很看状态”</dd>
+          <dt>时间</dt><dd>17:02–17:07（北京）</dd>
+          <dt>验证</dt><dd>待地图官方确认；当前无法验证是否落在相关地图</dd>
+          <dt>来源</dt><dd>本场弹幕；条件式评价；弹幕口径·待官方</dd>
+        </dl>
+        <span class="source">证据来源：本场弹幕 · 3 条负向/条件式评价</span>
+      </article>
+    </div>
+    <div class="divider"></div>
+    <div class="consensus">
+      <strong>群体共识：分歧，尚未形成稳定单边共识</strong>
+      直接对阵样本 75 条、57 个昵称、两路虎牙房间。17:00–17:04 的 G2 助威与手枪局评价居多；17:08–17:11 转向肯定 NAVI、质疑 G2 长枪局与道具，属于窗口内明显换向，而不是一整段稳定共识。
+      <span class="source">证据来源：本场弹幕 · 直接对阵样本 75 条 · +分歧 · 单平台待验证</span>
+      <div class="timeline">
+        <div class="time-step">
+          <b>17:00–17:04 偏 G2</b>
+          <span>助威、教练与手枪局正面声量较多。</span>
+        </div>
+        <div class="time-step">
+          <b>17:04–17:08 分歧</b>
+          <span>BP/地图质疑与 G2 正面评价并存。</span>
+        </div>
+        <div class="time-step">
+          <b>17:08–17:12 偏 NAVI</b>
+          <span>NAVI 主动性获赞；G2 长枪与道具受批。</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:9px">
+        narrative 主线：规则层全窗情绪在 17:00–17:07 偏正、17:08 转负；但前半段主要受非本场队伍闲聊影响，本页只将“17:08 后转负”作为主线形状，不把 67/36 的全窗计数冒充 G2/NAVI 共识。
+        <span class="source inline">证据来源：规则层 narrative + 本场弹幕复核</span>
+      </p>
+    </div>
+    <h3>灰信号条件预测</h3>
+    <div class="discipline">
+      17:10（北京）出现“哥本哈根剧情来了 / NAVI 拿的哥本哈根剧本？”两条同义质疑。若该“剧情”兑现，观众叙事指向 NAVI 完成剧情线；但原句没有说明具体剧情节点，方向语义较弱，风险等级低，且盘口讨论为 0，不能据此判断价格失真或交易方向。
+      <span class="source">证据来源：本场弹幕 · 2 条 / 2 个昵称 · 观众质疑非结论</span>
+    </div>
+    <h3>neutral_salvage 中性弹幕二次判定</h3>
+    <div class="evidence">
+      <strong>40 个候选中，5 个条目可纳入方向情绪</strong>
+      “Navi！”、“Navi 天生赢家”、“NAVI 打这么凶？”、“NAVI 变化有点大，也不墨迹了”按 NAVI 正向纳入；“G2 的教练最会调节整队”按 G2 阶段正向纳入。其余 35 个条目为纯队名提及、找直播/开赛时间、其他队伍闲聊、玩梗或无明确本场胜负情绪，不硬套方向。
+      <span class="source">证据来源：本场弹幕 · 模型二次判定 · 5 个条目 / 6 条弹幕</span>
+    </div>
+    <details>
+      <summary>展开：40 个 neutral_salvage 候选逐条判定</summary>
+      <div class="audit-wrap">
+        <table>
+          <thead>
+            <tr><th>北京时间</th><th>计数</th><th>候选弹幕</th><th>二次判定</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="time">17:00</td><td>49</td><td>绿龙</td><td class="verdict">不纳入 · 仅队名提及</td></tr>
+            <tr><td class="time">17:02</td><td>6</td><td>我们龙美知道错了，再也不到处串了，求求你们放过 donk 吧</td><td class="verdict">不纳入 · Spirit 闲谈</td></tr>
+            <tr><td class="time">17:11</td><td>6</td><td>马西西绿龙几点开</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:06</td><td>5</td><td>绿龙玩具选拔赛</td><td class="verdict">不纳入 · Spirit 玩梗</td></tr>
+            <tr><td class="time">17:10</td><td>4</td><td>绿龙比赛几点开</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:11</td><td>4</td><td>这两队我们绿龙打谁都行，决赛根本不虚，这届教练也在</td><td class="verdict">不纳入 · Spirit 向，不是本场</td></tr>
+            <tr><td class="time">17:00</td><td>3</td><td>刚来 绿龙什么时候开</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:01</td><td>3</td><td>绿龙，我心目中的新加坡 major 无冕之王</td><td class="verdict">不纳入 · Spirit 情绪</td></tr>
+            <tr><td class="time">17:04</td><td>2</td><td>主办方太业余了，绿龙跟猎鹰的赛程都没有</td><td class="verdict">不纳入 · 赛程吐槽</td></tr>
+            <tr><td class="time">17:01</td><td>2</td><td>我们龙美知道错了，再也不到处串了，求求你们放过 donk 吧</td><td class="verdict">不纳入 · Spirit 闲谈</td></tr>
+            <tr><td class="time">17:01</td><td>2</td><td>送科瓦奇表哥去和 niko 团聚</td><td class="verdict">不纳入 · 选手玩梗</td></tr>
+            <tr><td class="time">17:02</td><td>2</td><td>这届 major 绿龙不是有教练吗 怎么也回家了</td><td class="verdict">不纳入 · Spirit 历史闲聊</td></tr>
+            <tr><td class="time">17:03</td><td>2</td><td>Navi 天生赢家</td><td class="include">纳入 · NAVI 正向</td></tr>
+            <tr><td class="time">17:04</td><td>2</td><td>小马拉大车害了 donk</td><td class="verdict">不纳入 · donk/Spirit 情绪</td></tr>
+            <tr><td class="time">17:05</td><td>2</td><td>绿龙上次不是说哈利在的话 就拿下了吗</td><td class="verdict">不纳入 · Spirit 历史闲聊</td></tr>
+            <tr><td class="time">17:05</td><td>2</td><td>今年小孩会偷 donk 的 Top2 吗</td><td class="verdict">不纳入 · 年度榜单闲聊</td></tr>
+            <tr><td class="time">17:06</td><td>2</td><td>绿龙玩具选拔赛（重复刷屏）</td><td class="verdict">不纳入 · Spirit 玩梗</td></tr>
+            <tr><td class="time">17:06</td><td>2</td><td>今年 ponk 吸血数据都干不过载物啊</td><td class="verdict">不纳入 · 选手数据闲聊</td></tr>
+            <tr><td class="time">17:10</td><td>2</td><td>navi 才是世界第一流量队</td><td class="verdict">不纳入 · 流量评价，无胜负方向</td></tr>
+            <tr><td class="time">17:10</td><td>2</td><td>绿龙复活赛什么时候开打？</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:11</td><td>2</td><td>都是什么玩意 听过大魔王 donk 的名声吗</td><td class="verdict">不纳入 · donk/Spirit 情绪</td></tr>
+            <tr><td class="time">17:11</td><td>2</td><td>绿龙比赛什么时候开</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>蒙古的叉车跟阿努比斯太吓人了，有点像五图队</td><td class="verdict">不纳入 · MongolZ 地图闲聊</td></tr>
+            <tr><td class="time">17:02</td><td>1</td><td>绿龙猎鹰都回家了流量太伤了马西西</td><td class="verdict">不纳入 · 其他队伍闲聊</td></tr>
+            <tr><td class="time">17:04</td><td>1</td><td>昨天看完绿龙到现在都没缓过来，太烧心了</td><td class="verdict">不纳入 · Spirit 情绪</td></tr>
+            <tr><td class="time">17:09</td><td>1</td><td>NAVI 打这么凶？</td><td class="include">纳入 · NAVI 正向/主动性</td></tr>
+            <tr><td class="time">17:10</td><td>1</td><td>Navi 粉真山中无老虎猴子称霸王了，摊这么久，又觉得自己行了</td><td class="verdict">不纳入 · 嘲讽粉丝，非明确队伍方向</td></tr>
+            <tr><td class="time">17:10</td><td>1</td><td>navi 变化有点大啊，也不墨迹了</td><td class="include">纳入 · NAVI 正向/节奏改善</td></tr>
+            <tr><td class="time">17:10</td><td>1</td><td>这么一比绿龙道具和战术真是一坨</td><td class="verdict">不纳入 · Spirit 负面闲聊</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>黑豹也是</td><td class="verdict">不纳入 · 其他队伍闲聊</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>Navi！</td><td class="include">纳入 · NAVI 正向助威</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>人品 goat 尼宫子怎么不在 g2 了</td><td class="verdict">不纳入 · 阵容怀旧/问询</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>绿龙啊</td><td class="verdict">不纳入 · 仅队名提及</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>黑豹才练的遗迹挺拉的</td><td class="verdict">不纳入 · FURIA 地图闲聊</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>绿龙 4 图</td><td class="verdict">不纳入 · 其他队伍地图闲聊</td></tr>
+            <tr><td class="time">17:00</td><td>1</td><td>绿龙酒没有</td><td class="verdict">不纳入 · 语义不明聊天</td></tr>
+            <tr><td class="time">17:01</td><td>1</td><td>绿龙图几了</td><td class="verdict">不纳入 · 其他场次问询</td></tr>
+            <tr><td class="time">17:01</td><td>1</td><td>绿龙昨天的飞机颠簸吗 晕机了没</td><td class="verdict">不纳入 · Spirit 闲聊</td></tr>
+            <tr><td class="time">17:01</td><td>1</td><td>绿龙别串了</td><td class="verdict">不纳入 · 串场制止</td></tr>
+            <tr><td class="time">17:01</td><td>1</td><td>G2 的教练是我见过最会调节整队的教练</td><td class="include">纳入 · G2 阶段正向</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="note">
+      <b>来源分层：</b>本节核心均为本场弹幕；未引用历史画像作为本局事实，也未使用盘口补向。规则层全窗情绪只用于描述走势形状，未把它当作 G2/NAVI 直接共识。
+    </p>
+  </section>
+  <section class="card" id="gray">
+    <h2><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+    <div class="gray-card">
+      <strong>低风险 · 指向 NAVI：观众“哥本哈根剧本”叙事</strong>
+      <div class="risk-line">
+        <span class="risk-tag">观众质疑，非结论</span>
+        <span class="risk-tag">指向对象：NAVI</span>
+        <span class="risk-tag">风险等级：低</span>
+      </div>
+      17:10（北京）连续出现“哥本哈根剧情来了”和“NAVI 拿的哥本哈根剧本？”。规则层精确命中 1 条，人工按同义句聚合后为 2 条、2 个昵称，均来自 CSBOY 官方房，间隔约 33 秒。该信号只表示观众在套用“剧情/剧本”叙事，不能证明故意送、假赛、作弊或比赛结果预设。
+      <span class="source">证据来源：本场弹幕 · 2 条 / 2 个昵称 · 单平台待验证</span>
+    </div>
+    <div class="empty" style="margin-top:10px">
+      <strong>盘口对照：无可验证重合</strong>
+      规则层 odds_discussion 为 0，density_bursts 为空，当前没有盘口价格或异常密度可与该质疑形成共振。因此本页不把灰信号转成价格失真机会，也不把它当作 NAVI 必赢或 G2 必输的条件。
+      <span class="source">证据来源：规则层盘口/密度字段 + 本场弹幕 · 0 条盘口讨论</span>
+    </div>
+    <p class="note">
+      17:10 另有一条“开送”，但未点名队伍或选手，且更像单次局面批评；证据不足以升级为灰信号，已排除。当前没有达到中/高风险的假赛、卡盘、内讧或异常 BP 共振。
+      <span class="source">证据来源：本场弹幕 · 模型二次判定</span>
+    </p>
+    <div class="discipline">
+      纪律：观众质疑，非结论。本段仅作风险标注与盘口对照；若后续出现跨源共振，也必须等 Polymarket 结算、官方比分与公开数据结构源仲裁，禁止用弹幕提前定终局。
+    </div>
+  </section>
+  <footer class="foot">
+    G2 vs Natus Vincere · G1 局中弹幕情报快照 · slug：
+    <code>cs2-g2-navi-2026-12-12</code>
+    <br>
+    溯源：规则层 <code>runtime/vps_intel/cs2-g2-navi-2026-12-12_g1_bp_intel.json</code>；
+    弹幕切片 <code>data/intel_slices/cs2-g2-navi-2026-12-12_g1_bp.jsonl</code>。
+    全部展示时间均为北京时间（UTC+8）；结果待官方，页面为局中非终局快照。
+  </footer>
+</main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
