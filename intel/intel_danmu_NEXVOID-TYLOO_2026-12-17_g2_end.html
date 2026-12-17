@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXVOID vs TYLOO｜G2 局中弹幕情报快照</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+      --accent: #0071e3;
+      --accent-soft: #eaf4ff;
+      --warn: #9a6700;
+      --warn-soft: #fff7e6;
+      --risk: #b42318;
+      --risk-soft: #fff1ef;
+      --ok: #177245;
+      --ok-soft: #edf8f1;
+      --shadow: 0 10px 34px rgba(0, 0, 0, .055);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 64px;
+    }
+    .hero {
+      padding: 8px 4px 24px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 860px;
+      margin: 0;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -.035em;
+    }
+    .subtitle {
+      max-width: 800px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .status {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 24px;
+      padding: 15px 17px;
+      border: 1px solid #f0d89a;
+      border-radius: 16px;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .status-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: #d99a00;
+      box-shadow: 0 0 0 5px rgba(217, 154, 0, .14);
+    }
+    .status strong {
+      display: block;
+      font-size: 17px;
+    }
+    .status span:last-child {
+      display: block;
+      margin-top: 2px;
+      color: #73520a;
+      font-size: 14px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .meta {
+      min-height: 104px;
+      padding: 16px;
+      border: 1px solid rgba(0, 0, 0, .045);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .84);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .03);
+    }
+    .meta.wide { grid-column: span 2; }
+    .meta-label {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .meta-value {
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .meta-note {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    section {
+      margin-top: 18px;
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid rgba(0, 0, 0, .045);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+      font-size: clamp(21px, 3vw, 29px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+    h2 .no {
+      display: inline-grid;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 26px 0 11px;
+      font-size: 18px;
+      letter-spacing: -.01em;
+    }
+    p { margin: 0; }
+    .lede {
+      max-width: 870px;
+      color: var(--muted);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin: 0 4px 4px 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #075bae;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); }
+    .tag.risk { background: var(--risk-soft); color: var(--risk); }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); }
+    .tag.neutral { background: #f0f0f3; color: #55555a; }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fafafa;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    td:first-child {
+      max-width: 190px;
+      font-weight: 700;
+    }
+    .time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .system-placeholder {
+      padding: 26px;
+      border: 1px dashed #c7c7cc;
+      border-radius: 18px;
+      background: #fafafa;
+      text-align: center;
+      color: var(--muted);
+    }
+    .system-placeholder strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text);
+      font-size: 17px;
+    }
+    .narrative {
+      margin-bottom: 16px;
+      padding: 18px 20px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 16px 16px 0;
+      background: var(--accent-soft);
+    }
+    .narrative strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #075bae;
+    }
+    .consensus {
+      display: grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .callout {
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfbfd;
+    }
+    .callout strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .callout.conditional {
+      border-color: #f0d89a;
+      background: var(--warn-soft);
+    }
+    .small { font-size: 13px; color: var(--muted); }
+    details {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfbfd;
+    }
+    summary {
+      cursor: pointer;
+      padding: 15px 17px;
+      font-weight: 700;
+    }
+    .details-body {
+      padding: 0 17px 17px;
+      color: #444449;
+      font-size: 13px;
+    }
+    .details-body ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .details-body li + li { margin-top: 5px; }
+    .grey-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grey-card {
+      padding: 19px;
+      border: 1px solid #f1cbc7;
+      border-radius: 18px;
+      background: #fffafa;
+    }
+    .grey-card h3 {
+      margin: 0 0 8px;
+    }
+    .grey-card .quote {
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--risk-soft);
+      color: #7a271a;
+      font-size: 13px;
+    }
+    .rule {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f4f4f6;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .truth-note {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f4f4f6;
+      color: #55555a;
+      font-size: 13px;
+    }
+    footer {
+      padding: 24px 8px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 820px) {
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .consensus, .grey-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 24px; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .meta.wide { grid-column: auto; }
+      section { padding: 18px 15px; border-radius: 19px; }
+      h2 { align-items: flex-start; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">NEXVOID-TYLOO 2026-12-17 g2 end</b></div>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">CS2 · 第 2 小局 · GAME-REVIEW</p>
+      <h1>NEXVOID vs TYLOO<br>局中弹幕情报快照（G2）</h1>
+      <p class="subtitle">以本场观众讨论为证据层，聚焦地图禁选讨论、方向锚点、情绪走势与灰信号风险。</p>
+      <div class="status" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>局中·非终局，结果待定</strong>
+          <span>节点为 G2 局末/局间。第 2 小局已结束（虎扑官方比分确认），最终结果待官方核对；本页不以弹幕替代赛果。</span>
+        </div>
+      </div>
+    </header>
+    <div class="meta-grid" aria-label="页面元数据">
+      <div class="meta">
+        <div class="meta-label">比赛与节点</div>
+        <div class="meta-value">NEXVOID vs TYLOO · G2</div>
+        <div class="meta-note">slug：cs2-hupu-1441778164565035887</div>
+      </div>
+      <div class="meta">
+        <div class="meta-label">数据窗口（北京）</div>
+        <div class="meta-value">19:29–20:18</div>
+        <div class="meta-note">（UTC 11:29–12:18；仅作括号备注）</div>
+      </div>
+      <div class="meta">
+        <div class="meta-label">采集截止（北京）</div>
+        <div class="meta-value">20:18</div>
+        <div class="meta-note">此后新增弹幕不在本页样本内</div>
+      </div>
+      <div class="meta">
+        <div class="meta-label">弹幕样本</div>
+        <div class="meta-value">1,718 条 / 709 活跃用户</div>
+        <div class="meta-note">35.7 条/分钟；规则层 sample_status=ready</div>
+      </div>
+      <div class="meta wide">
+        <div class="meta-label">实际来源与跨源状态</div>
+        <div class="meta-value">1 路：虎牙 CSBOY</div>
+        <div class="meta-note">本切片仅含单路弹幕，不能标“多源确认”；其余已登记源未进入切片，记为采集源缺口。</div>
+      </div>
+      <div class="meta wide">
+        <div class="meta-label">进度口径</div>
+        <div class="meta-value">弹幕口径：局末 / 局间</div>
+        <div class="meta-note">出现终局后议论；页面仍保留“结果待官方核对”，不输出终局比分结论。</div>
+      </div>
+    </div>
+    <section aria-labelledby="s1">
+      <h2 id="s1"><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="lede">本段只归纳观众对地图禁选和队伍×地图的讨论，不把弹幕猜测写成实际选图。所有地图判断均为“弹幕口径·待官方”。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对象</th>
+              <th>弹幕依据</th>
+              <th>北京时间</th>
+              <th>状态与验证</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TYLOO × Cache（叉车）</td>
+              <td>
+                窗口内多次讨论 TYLOO 是否选择叉车，并同时争辩“TYLOO 不会玩叉车、进攻一坨”与“Zero／零皇不会叉车、对手不熟图”。观众预测与战术评价并存，并非官方图池记录。
+                <br><span class="tag">本场弹幕</span><span class="tag warn">弹幕口径·待官方</span>
+              </td>
+              <td class="time">19:31–20:03</td>
+              <td>实际选图与禁选顺序未在本切片中得到官方确认；待官方地图 veto 核对。</td>
+            </tr>
+            <tr>
+              <td>TYLOO × Dust2（沙二）</td>
+              <td>
+                仅见 2 条讨论，观众称沙二是 TYLOO 的长期招牌图，并质疑“一张沙二玩一辈子”。这是历史印象，不足以证明本局选图。
+                <br><span class="tag">本场弹幕</span><span class="tag warn">弹幕口径·待官方</span>
+              </td>
+              <td class="time">19:31、20:03</td>
+              <td>无正式选图确认；待官方核对。</td>
+            </tr>
+            <tr>
+              <td>BP 后战绩情报</td>
+              <td>
+                <strong>无战绩情报提及。</strong> 本窗口没有出现可核验的 NEXVOID／TYLOO 队伍×地图胜率、历史比分或强图战绩；地图强弱评论不冒充战绩记录。
+                <br><span class="tag">本场弹幕</span><span class="tag neutral">无战绩信息</span>
+              </td>
+              <td class="time">19:29–20:18</td>
+              <td>无样本支持 BP 后战绩锚点。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="truth-note"><strong>纪律说明：</strong>观众对叉车的地图理解与选图倾向属于讨论；在官方地图 veto 未回填前，不写成“TYLOO 已选 Cache”。</div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">NEXVOID</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">50%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">TYLOO</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">50%</span></div><div class="note">暂无显式胜负弹幕样本，暂按 50:50 展示（观众口径·非结论），随弹幕更新。</div><div class="note" data-sit-ts="1797510009" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 20:20:09（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">NEXVOID</div><div class="note">暂无评分</div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">TYLOO</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">JamYoung</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">9.5</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">15人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Zero</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.7</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">6人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mercury</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.4</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">5人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Jee</span><span style="font-weight:750;color:#ff3b30;min-width:34px;text-align:right">8.3</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">19人评</span></div></div></div><div style="margin-top:10px"><div style="font-weight:700;font-size:12px;margin-bottom:4px;color:#8a8f98">未归属</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">L1haNg</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">8.8</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">8人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MiQ</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">7.5</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Zesta</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">xerolte</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">erkaSt</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">rate</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 死城之谜</div><div class="note" data-rat-ts="1797510015" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 20:20:15（北京时间）</div><!-- SITUATION:RATINGS:END --></div>
+    <section aria-labelledby="s3">
+      <h2 id="s3"><span class="no">3</span>方向性情报板（正锚×负锚×共识×灰信号条件预测）</h2>
+      <div class="narrative">
+        <strong>群体叙事主线</strong>
+        <p>
+          规则层自动情绪整体偏正：正面 71、负面 36、净值 +35（共 107 条情绪命中）。五个时间桶净值均为正，19:45 的分歧峰值随后由 20:14 的 JEE/AWP 密集讨论覆盖。该结果只描述整体语气，<strong>不是“看好哪队赢”的胜负信号</strong>。
+        </p>
+        <p class="small" style="margin-top:6px">证据来源：本场弹幕 · 规则层 narrative；样本 1,718 条 · 单路来源。</p>
+      </div>
+      <h3>正锚点｜观众在看好谁</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对象</th>
+              <th>依据</th>
+              <th>北京时间</th>
+              <th>验证</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TYLOO · 小菊（火力）</td>
+              <td>
+                “小菊杀疯了”“只要小菊 C 起来就赢”。另有中性候选“小菊的右手 Donk 都在夸”被模型二次判为正向赞扬，但原句关系略含糊。
+                <br><span class="tag">本场弹幕</span><span class="tag">模型二次判定</span>
+              </td>
+              <td class="time">19:42、20:13</td>
+              <td>方向偏向 TYLOO；单路待验证，最终待官方核对。</td>
+            </tr>
+            <tr>
+              <td>TYLOO · JEE（状态回升）</td>
+              <td>
+                19:50 后观众改口称“JEE 战绩不错、打得好时就不叫了”，与 19:45 的集中批评形成明显反转；只说明部分观众认可局部数据段。
+                <br><span class="tag">本场弹幕</span>
+              </td>
+              <td class="time">19:50–20:00</td>
+              <td>方向偏向 TYLOO；与负锚冲突，待官方数据回填。</td>
+            </tr>
+            <tr>
+              <td>NEXVOID · 历史战绩转述</td>
+              <td>
+                单条弹幕称 NEXVOID 有两名集结号队员且“赢过绿龙”。该信息来自观众历史转述，未在本切片中核验，只能作为弱正锚。
+                <br><span class="tag">本场弹幕</span><span class="tag">模型二次判定</span><span class="tag warn">单源待验证</span>
+              </td>
+              <td class="time">19:30</td>
+              <td>仅提示 NEXVOID 有一定履历，不足以证明本局占优；待外部战绩核对。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>负锚点｜观众在担忧谁</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对象</th>
+              <th>依据</th>
+              <th>北京时间</th>
+              <th>验证</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TYLOO · JEE（AWP 表现）</td>
+              <td>
+                19:45 分钟弹幕量升至 123 条，集中出现“空关键枪、背身打不中、别玩狙”等批评。中性候选“随便一个队伍的狙都比 JEE 准”重复 5 次，模型二次判为明确负向。
+                <br><span class="tag">本场弹幕</span><span class="tag">模型二次判定</span><span class="tag risk">负向</span>
+              </td>
+              <td class="time">19:45–19:51</td>
+              <td>方向看向 TYLOO 局部失分；只作表现判断，不等于故意送分；待官方数据。</td>
+            </tr>
+            <tr>
+              <td>TYLOO · 进攻与稳定性</td>
+              <td>
+                观众称“天禄没十分，下半场难了”“叉车进攻一坨”“碰到二流队伍会被完爆”；亦有人称其下限高，属于同向证据内的显著分歧。
+                <br><span class="tag">本场弹幕</span>
+              </td>
+              <td class="time">19:49–20:03</td>
+              <td>方向看向 TYLOO 节奏风险；未形成胜负一致结论。</td>
+            </tr>
+            <tr>
+              <td>NEXVOID 相关选手（弹幕称 Zero／神二）</td>
+              <td>
+                “Zero 图池很浅”“这零皇不会叉车”“神二把自己当 Donk”；中性候选被模型二次判为对图池和个人上限的质疑。官方名单对应关系仍待核对。
+                <br><span class="tag">本场弹幕</span><span class="tag">模型二次判定</span>
+              </td>
+              <td class="time">19:34</td>
+              <td>方向看向 NEXVOID 地图适应与火力风险；待官方名单与地图数据。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>群体共识、分歧与样本量</h3>
+      <div class="consensus">
+        <div class="callout">
+          <strong>胜负方向：共识不足</strong>
+          <p>
+            虽然整体情绪偏正（+71 / −36，净 +35；107 条情绪命中），但规则层明确胜负计数为 0 / 0。因此不能把“正面”硬写成“看好 TYLOO”。
+          </p>
+          <p class="small" style="margin-top:8px">可读出的次层意见是：部分观众认为 TYLOO 对“三线／网吧队”应占优势；另一部分同时强烈质疑 TYLOO 的进攻、JEE 与对单一火力点的依赖。</p>
+        </div>
+        <div class="callout">
+          <strong>分歧焦点</strong>
+          <p>① JEE：局部数据回升获赞 vs. AWP 关键失误遭集中嘲讽；<br>② 小菊：绝对大腿 vs. “队伍过度依赖且本人不稳定”；<br>③ 地图：Cache 可打 vs. Cache 进攻质量差。</p>
+        </div>
+      </div>
+      <details>
+        <summary>中性弹幕二次判定｜40 条候选中纳入 5 条，其余 36 条不硬造情绪</summary>
+        <div class="details-body">
+          模型按上下文逐条复核，纳入的 5 条为：
+          <ul>
+            <li>19:30 “赢过绿龙”：历史战绩转述，构成 NEXVOID 弱正锚，但待核验。</li>
+            <li>19:34 “神二把自己当 Donk”：对 NEXVOID 相关选手的负向表现评价。</li>
+            <li>19:42 “小菊的右手 Donk 都在夸”：模型判为对小菊的正向赞誉，原句关系略含糊。</li>
+            <li>19:45 “J 神神了”（8 次）：紧接空枪语境，模型二次判为反讽，不按真实夸赞处理。</li>
+            <li>19:51 “随便一个队伍的狙都比 JEE 准”（5 次）：明确负向表现评价。</li>
+          </ul>
+          其余 36 条为纯问号、表情、笑声、他队内容、无对象闲聊或上下文不足；不纳入方向板。以上二次判定均为<strong>模型二次判定</strong>，只表示观众情绪，不代表事实结论。
+        </div>
+      </details>
+      <div class="callout conditional" style="margin-top:16px">
+        <strong>灰信号条件预测（推测·待验证）</strong>
+        <p>
+          若“JEE AWP 送分”指责中的“故意让分”部分被后续证据兑现，其影响只指向 TYLOO 局部回合失势、NEXVOID 获得回合收益；若仅有空枪，则仍应归为表现问题。无论哪条成立，都不能据此外推终局赛果或认定假赛。
+        </p>
+        <span class="tag warn">本场弹幕</span><span class="tag warn">推测·待验证</span>
+      </div>
+    </section>
+    <section aria-labelledby="s4">
+      <h2 id="s4"><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <div class="grey-grid">
+        <article class="grey-card">
+          <span class="tag risk">观众质疑，非结论</span><span class="tag warn">风险：中</span>
+          <h3>指向：TYLOO · JEE／AWP 关键分</h3>
+          <p>
+            19:45 起，JEE 连续空枪引发集中质疑，出现“大比分领先起狙开始输”“送对面狙可能连输”等说法。
+          </p>
+          <div class="quote">条件方向：若主观让分成立，仅指向 TYLOO 局部回合受损、NEXVOID 得分机会增加；不能外推终局胜负。</div>
+          <p class="small">
+            时间：19:45–19:51（北京）。预警依据：19:45 分钟共 123 条弹幕，单路集中；无盘口交叉验证。故最高只给“中”，不给“高”。
+          </p>
+        </article>
+        <article class="grey-card">
+          <span class="tag risk">观众质疑，非结论</span><span class="tag warn">风险：低</span>
+          <h3>指向：TYLOO · 被称“航航”的相关对象（身份待官方名单核对）</h3>
+          <p>
+            观众出现“看着对面快没经济了就送点”“航航别放水了”等语句，包含玩笑和质疑语气，无法区分事实指控与玩梗。
+          </p>
+          <div class="quote">条件方向：若“放水”成立，仅表示该局部对 NEXVOID 有利；现有文本不足以判断意图。</div>
+          <p class="small">
+            时间：19:51、20:10–20:13（北京）。预警依据：零散表达、伴随玩梗，未形成跨源或盘口共振，故为“低”。
+          </p>
+        </article>
+      </div>
+      <h3>规则层自动灰信号复核</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>自动命中</th>
+              <th>复核结论</th>
+              <th>处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>“这队伍这么有钱啊把息肉都买了”</td>
+              <td>俱乐部转会／资金调侃，没有指认本局操纵或故意让分。</td>
+              <td>剔除，不计入灰信号。</td>
+            </tr>
+            <tr>
+              <td>“故意黑屏想逃班”</td>
+              <td>指向直播画面黑屏与主播下班，不是比赛选手行为。</td>
+              <td>剔除，不计入灰信号。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rule">
+        <strong>灰信号纪律：</strong>本节所有内容均为“观众质疑，非结论”，只作风险标注与后续盘口／结构证据对照；不构成假赛、剧本或选手受贿判断。当前全部信号均为单路弹幕，未达到高预警等级。
+      </div>
+    </section>
+    <footer>
+      页面依据：局末规则层 JSON + G2 弹幕切片；数据截止 20:18（北京）。状态保持“局中·非终局，结果待定”。
+    </footer>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
