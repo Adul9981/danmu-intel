@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TYLOO vs 100ra｜G2 局中弹幕情报快照</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+      --soft: #f8f8fa;
+      --accent: #0071e3;
+      --accent-soft: #edf6ff;
+      --risk: #8a4b08;
+      --risk-bg: #fff6e8;
+      --ok-bg: #f0f9f4;
+      --ok: #17643a;
+      --radius: 20px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 10px 30px rgba(0, 0, 0, .04);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: min(1040px, calc(100% - 28px));
+      margin: 28px auto 56px;
+    }
+    header,
+    section {
+      background: var(--card);
+      border: 1px solid rgba(229, 229, 234, .9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    header { padding: 30px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -.025em;
+    }
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: #0b4f92;
+      font-weight: 700;
+    }
+    .status .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .status-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .metric {
+      min-height: 86px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--soft);
+    }
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: -.02em;
+    }
+    .metric span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .coverage {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    section { margin-top: 18px; padding: 26px; }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.25;
+      letter-spacing: -.015em;
+    }
+    h2 .no {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    p { margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .item {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+    }
+    .item .label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .item p + p { margin-top: 7px; }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ececf0;
+      color: #4c4c50;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag.accent { background: var(--accent-soft); color: #0b559f; }
+    .tag.risk { background: var(--risk-bg); color: var(--risk); }
+    .tag.ok { background: var(--ok-bg); color: var(--ok); }
+    .system-slot {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      border: 1px dashed #c7c7cc;
+      border-radius: 16px;
+      background: var(--soft);
+      color: var(--muted);
+      text-align: center;
+    }
+    .direction-block + .direction-block { margin-top: 18px; }
+    .direction-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .direction-head h3 { margin: 0; }
+    .direction-head span { color: var(--muted); font-size: 12px; }
+    .anchor {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+    }
+    .anchor + .anchor { margin-top: 10px; }
+    .anchor dl {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 6px 10px;
+      margin: 10px 0 0;
+      font-size: 13px;
+    }
+    .anchor dt { color: var(--muted); }
+    .anchor dd { margin: 0; }
+    .consensus {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 12px;
+    }
+    .consensus-box {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+    .scoreline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -.03em;
+    }
+    .scoreline span { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .timeline {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+    }
+    .timeline li {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .timeline li:first-child { border-top: 0; }
+    .timeline time { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .secondary-review {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 14px 14px 0;
+      background: var(--accent-soft);
+      font-size: 13px;
+    }
+    .condition-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .condition {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--risk-bg);
+      color: #493017;
+      font-size: 13px;
+    }
+    .gray {
+      padding: 17px;
+      border: 1px solid #f1dcc1;
+      border-radius: 16px;
+      background: #fffaf3;
+    }
+    .gray + .gray { margin-top: 11px; }
+    .gray-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .risk-level {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--risk);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .risk-level.low {
+      background: #a05a12;
+    }
+    .gray p { margin-top: 8px; }
+    .discipline {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer {
+      margin: 16px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .wrap { margin: 14px auto 36px; }
+      header, section { padding: 20px; border-radius: 17px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid, .consensus, .condition-grid { grid-template-columns: 1fr; }
+      .direction-head { display: block; }
+      .direction-head span { display: block; margin-top: 3px; }
+      .anchor dl { grid-template-columns: 62px 1fr; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">TYLOO-100ra 2026-12-20 g2 end</b></div>
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">CS2 · 局中弹幕情报快照</p>
+      <h1>TYLOO vs 100ra · G2</h1>
+      <p class="subtitle">节点：G2｜局末 / 局间（GAME-REVIEW）· 2026-12-20</p>
+      <div class="status" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span>局中·非终局，结果待定</span>
+        <span>进度由虎扑官方比分与弹幕口径交叉呈现</span>
+      </div>
+      <p class="status-note">第 2 小局已结束（虎扑官方比分所示）；胜负结果仍待官方核对。本页不将终局判断写成既成事实。</p>
+      <div class="metrics" aria-label="弹幕采样统计">
+        <div class="metric"><strong>3,119</strong><span>切片弹幕条数</span></div>
+        <div class="metric"><strong>1,143</strong><span>活跃用户</span></div>
+        <div class="metric"><strong>73.7 / 分</strong><span>平均密度</span></div>
+        <div class="metric"><strong>13:01–13:44</strong><span>北京时间 · 数据窗口</span></div>
+      </div>
+      <div class="coverage">
+        <strong>采集边界：</strong>弹幕采集截止 13:44（北京）；实际来源为虎牙 CSBOY 官方与 CSBOY-Mo 两房。切片未含 KICK 或其他直播源，无法仅凭本文件确认是否覆盖该赛事全部预期源，跨平台完整性按缺口记录。
+      </div>
+    </header>
+    <section id="bp-map">
+      <h2><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <div class="grid">
+        <article class="item">
+          <span class="label">G2 实际地图</span>
+          <h3>样本不足，不能确认</h3>
+          <p>窗口内没有可唯一对应官方地图池的确认信息；“图一 / 图二”只是系列进度，不足以还原实际地图名。</p>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag">弹幕口径·待官方</span>
+          </div>
+        </article>
+        <article class="item">
+          <span class="label">地图标签候选</span>
+          <h3>“远古遗迹”仅有一处弱提及</h3>
+          <p>13:31 单条弹幕以“遗迹”代指赛图，但未同时给出一致地图名或官方来源，无法确认它对应 G2，也无法确认所述结果。</p>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag">单源待验证</span>
+            <span class="tag">弹幕口径·待官方</span>
+          </div>
+        </article>
+        <article class="item">
+          <span class="label">队伍 × 地图</span>
+          <h3>无战绩情报提及</h3>
+          <p>本窗口未出现可核验的“TYLOO / 100ra × 地图”历史胜负或强图战绩信息；不引用历史画像冒充本局证据。</p>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag">无战绩情报提及</span>
+          </div>
+        </article>
+        <article class="item">
+          <span class="label">图三相关讨论</span>
+          <h3>不纳入 G2 地图判断</h3>
+          <p>13:22 出现一条“图三是亚特兰蒂斯”的未来图池说法，样本仅一条且未获官方确认；只能记为观赛期待，不能当作实际选图。</p>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag">推测·待验证</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">TYLOO</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">50%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">100ra</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">50%</span></div><div class="note">暂无显式胜负弹幕样本，暂按 50:50 展示（观众口径·非结论），随弹幕更新。</div><div class="note" data-sit-ts="1797745549" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 13:45:49（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div style="display:flex;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#0071e3">TYLOO</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Zero</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mercury</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">10.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">3人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Jee</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">9.6</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">19人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">JamYoung</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">9.2</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">10人评</span></div></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px;color:#ff3b30">100ra</div><div class="note">暂无评分</div></div></div><div style="margin-top:10px"><div style="font-weight:700;font-size:12px;margin-bottom:4px;color:#8a8f98">未归属</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">L1haNg</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">8.5</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">4人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">yAmi</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Efire</span><span style="font-weight:750;color:#8a8f98;min-width:34px;text-align:right">6.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">2人评</span></div></div><div class="note">来源：虎扑通用评分（每小局独立）· 荒漠迷城</div><div class="note" data-rat-ts="1797745568" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 13:46:08（北京时间）</div><!-- SITUATION:RATINGS:END --></div>
+    <section id="direction-board">
+      <h2><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+      <div class="direction-block">
+        <div class="direction-head">
+          <h3>正锚点 · 看好 100ra 的局内硬件</h3>
+          <span>对象 / 依据 / 时间 / 验证</span>
+        </div>
+        <article class="anchor">
+          <p><strong>对象：</strong>100ra 的狙击表现与两名核心；<strong>方向：</strong>局内一度看好 100ra 占优。</p>
+          <dl>
+            <dt>依据</dt>
+            <dd>13:21–13:24，连续弹幕称赞对手双狙效率、回防能力和核心强度；人工复核样本 13 条、12 个账号，均来自虎牙 CSBOY 官方房。</dd>
+            <dt>时间</dt>
+            <dd>13:21–13:24（北京）</dd>
+            <dt>验证</dt>
+            <dd>官方结果待核对；当前仅认定“区间内存在正向观众判断”，不认定 100ra 已赢。</dd>
+          </dl>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag">单房待验证</span>
+          </div>
+        </article>
+      </div>
+      <div class="direction-block">
+        <div class="direction-head">
+          <h3>负锚点 · 看衰 TYLOO 的狙击与多打少执行</h3>
+          <span>对象 / 依据 / 时间 / 验证</span>
+        </div>
+        <article class="anchor">
+          <p><strong>对象：</strong>TYLOO 的狙击选择、队内狙击手与多打少纪律；<strong>方向：</strong>看衰 TYLOO 拿下 G2。</p>
+          <dl>
+            <dt>依据</dt>
+            <dd>13:33–13:41，弹幕反复将对局风险归因于“拿狙即送”、5 打 3 / 4 打 2 未能收尾和防守站法。人工复核 12 条、10 个账号，两房均有样本。</dd>
+            <dt>时间</dt>
+            <dd>13:33–13:41（北京）</dd>
+            <dt>验证</dt>
+            <dd>结果待官方核对。13:31 也曾出现对鸟狙效率的短时正面评价，因此这是强负向主题，不是无分歧的统一结论。</dd>
+          </dl>
+          <div class="tags">
+            <span class="tag accent">本场弹幕</span>
+            <span class="tag risk">两房共振</span>
+            <span class="tag">弹幕口径·待官方</span>
+          </div>
+        </article>
+      </div>
+      <div class="direction-block">
+        <div class="direction-head">
+          <h3>群体共识 · 中段偏负，末段快速转正但样本窄</h3>
+          <span>narrative 主线 · 含模型闲聊噪声</span>
+        </div>
+        <div class="consensus">
+          <div class="consensus-box">
+            <strong>规则层叙事口径</strong>
+            <div class="scoreline">91 <span>正面</span> / 93 <span>负面</span></div>
+            <p>净情绪 -2，模型标为“负面但接近分歧”。该计数覆盖全切片，含队伍闲聊与玩梗，只作群体温度，不能单独证明 G2 胜负。</p>
+            <ul class="timeline">
+              <li><time>13:18–13:27</time><span>正面净 +12，对对手狙击与执行出现集中称赞。</span></li>
+              <li><time>13:27–13:35</time><span>转为净 -17；13:33 出现高密度负面节点。</span></li>
+              <li><time>13:35–13:44</time><span>末段回升至净 +5；13:40 出现高密度正面节点。</span></li>
+            </ul>
+          </div>
+          <div class="consensus-box">
+            <strong>焦点与分歧</strong>
+            <p>13:10–13:44，与 JEE / 己方狙击相关的原始提及共 208 条、145 个账号，分布于两房，说明争议焦点高度集中。</p>
+            <p style="margin-top:10px">13:42–13:43，末段出现“TYLOO 牛皮 / 2:0”方向判断：6 条、3 个账号、两房；其中同一账号连续重复三次。样本窄且属赛后感受型表达，记为情绪转向，不替代官方结果。</p>
+            <div class="tags">
+              <span class="tag accent">本场弹幕</span>
+              <span class="tag">含两房样本</span>
+              <span class="tag">共识不足</span>
+            </div>
+          </div>
+        </div>
+        <div class="secondary-review">
+          <strong>中性弹幕二次判定：</strong>40 条候选中，仅“蒙古载物”（13:22，本场弹幕）可明确判作对对手狙击手的夸赞，已并入正锚点，但只作弱补充；13:23 对“蒙古出好狙多”的比较也支持该主题，仍是同一房间、同一话题，不构成独立来源。“蒙古王朝了”等广泛夸赞无法唯一落到本局对象；队伍身份确认、外貌戏仿、无关赛事闲聊均未写入方向板。
+        </div>
+      </div>
+      <div class="direction-block">
+        <div class="direction-head">
+          <h3>灰信号条件预测</h3>
+          <span>只写条件方向，不作事实结论</span>
+        </div>
+        <div class="condition-grid">
+          <div class="condition">
+            <strong>若对手作弊质疑获赛事方确认</strong><br>
+            风险落在 100ra 一侧，并削弱其局内表现效力；当前无官方支持，不能据此推断胜负。
+          </div>
+          <div class="condition">
+            <strong>若 TYLOO“故意送”质疑获证实</strong><br>
+            风险落在 TYLOO 一侧；当前仅 2 条、1 个账号、单房，证据强度低。
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag accent">本场弹幕</span>
+          <span class="tag">推测·待验证</span>
+          <span class="tag risk">观众质疑·非结论</span>
+        </div>
+      </div>
+    </section>
+    <section id="gray-signals">
+      <h2><span class="no">4</span>灰信号汇总（风险 · 观众质疑非结论）</h2>
+      <article class="gray">
+        <div class="gray-top">
+          <h3>对手作弊质疑｜指向 100ra / 对手狙击手</h3>
+          <span class="risk-level">风险：中 · 单房集中</span>
+        </div>
+        <p><strong>观众质疑，非结论。</strong>13:15–13:42，虎牙 CSBOY 官方房复核到 28 条集中质疑、17 个账号；话题从狙击效率扩展到“线下也开挂”。该组只在两房中的一房出现，另一房未共振，也没有有效盘口佐证。</p>
+        <p>同期存在“线下赛”“打不过才说挂”等反驳性弹幕，说明观众内部并未一致采信。风险等级定为中，仅因为同一房间内账号数多、时间集中；不具备“多源 + 盘口”升级条件。</p>
+        <div class="tags">
+          <span class="tag accent">本场弹幕</span>
+          <span class="tag risk">观众质疑，非结论</span>
+          <span class="tag">单房待验证</span>
+        </div>
+      </article>
+      <article class="gray">
+        <div class="gray-top">
+          <h3>“故意送”质疑｜指向 TYLOO</h3>
+          <span class="risk-level low">风险：低 · 孤立表达</span>
+        </div>
+        <p><strong>观众质疑，非结论。</strong>13:33 与 13:36 各出现一条同一账号的“是否故意送”式质问；未出现第二个账号或第二房间共振，也没有收钱、放分、盘口数字或赛事异常等独立佐证。</p>
+        <p>两处表达把“多打少失败”和“故意送”并列，是情绪化风险标签，不能据此认定竞技诚信问题。当前只作低等级留痕。</p>
+        <div class="tags">
+          <span class="tag accent">本场弹幕</span>
+          <span class="tag risk">观众质疑，非结论</span>
+          <span class="tag">单账号待验证</span>
+        </div>
+      </article>
+      <div class="discipline">
+        <strong>复核纪律：</strong>规则层命中的“买了个包 / 买了个表 / 买人 / 送锅巴 / 网吧开挂”等属于装备、选手流动、直播互动或其他话题，已移出本场灰信号。盘口对话字段中的唯一样本与比赛无关，因此本页没有有效盘口佐证。上述灰信号只作风险标注与后续市场对照，不构成假赛、作弊或故意输比赛结论。
+      </div>
+    </section>
+  </main>
+  <footer>
+    TYLOO vs 100ra · G2 局中弹幕情报快照 · 所有时间均为北京时间
+  </footer>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
