@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局中弹幕情报快照（G2）｜5star vs BEAST</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #d2d2d7;
+      --soft-line: #e5e5ea;
+      --accent: #0a66cc;
+      --accent-soft: #eaf3ff;
+      --warn: #8a5000;
+      --warn-soft: #fff6e6;
+      --shadow: 0 8px 28px rgba(0, 0, 0, .055);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 44px 0 72px;
+    }
+    .hero, section {
+      padding: 30px;
+      background: var(--card);
+      border: 1px solid rgba(210, 210, 215, .72);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    section { margin-top: 22px; }
+    .eyebrow {
+      margin-bottom: 9px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -.035em;
+    }
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .subtitle strong { color: var(--ink); }
+    .status {
+      margin-top: 24px;
+      padding: 18px 20px;
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      border-radius: 14px;
+    }
+    .status strong {
+      display: block;
+      color: var(--accent);
+      font-size: 20px;
+      letter-spacing: -.015em;
+    }
+    .status p {
+      margin: 6px 0 0;
+      color: #343a46;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0 0;
+    }
+    .meta-grid div {
+      min-height: 92px;
+      padding: 14px 16px;
+      background: #f9f9fb;
+      border: 1px solid var(--soft-line);
+      border-radius: 14px;
+    }
+    dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    dd {
+      margin: 4px 0 0;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .coverage-note {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--soft-line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      font-size: clamp(21px, 3vw, 28px);
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+    h2 .no {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 750;
+    }
+    h3 {
+      margin: 0 0 9px;
+      font-size: 17px;
+      letter-spacing: -.01em;
+    }
+    p { margin: 0; }
+    .note, .confidence {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .note { margin-bottom: 14px; }
+    .confidence { font-size: 13px; }
+    .evidence {
+      display: inline-flex;
+      align-items: center;
+      margin: 0 7px 0 0;
+      padding: 2px 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(10, 102, 204, .18);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--soft-line);
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      background: var(--card);
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #ececf0;
+    }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      color: var(--muted);
+      background: #fafafc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    td { font-size: 14px; }
+    .placeholder, .discipline {
+      padding: 18px 20px;
+      color: var(--muted);
+      background: #f9f9fb;
+      border: 1px dashed #c7c7cc;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    .empty-state {
+      padding: 18px 20px;
+      background: #fafafc;
+      border: 1px solid var(--soft-line);
+      border-radius: 16px;
+    }
+    .empty-state + .empty-state { margin-top: 14px; }
+    .empty-state strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+    .consensus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .warning {
+      margin-top: 16px;
+      padding: 16px 18px;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid #f0d8aa;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    .discipline { margin-top: 14px; }
+    time { white-space: nowrap; }
+    @media (max-width: 760px) {
+      main {
+        width: min(100% - 20px, 1080px);
+        padding: 20px 0 44px;
+      }
+      .hero, section {
+        padding: 20px;
+        border-radius: 19px;
+      }
+      .meta-grid, .consensus-grid {
+        grid-template-columns: 1fr;
+      }
+      .meta-grid div { min-height: auto; }
+    }
+  </style>
+<style>/* canonical-header (pipeline-pinned 2026-11-01): stop per-node Codex CSS drift */body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;}h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif !important;font-size:24px !important;line-height:1.25 !important;font-weight:800 !important;letter-spacing:-.02em !important;}</style></head>
+<body style="padding-top:0;font-family:-apple-system,BlinkMacSystemFont,&quot;SF Pro Text&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;line-height:1.6;color:#1d1d1f">
+<nav aria-label="弹幕情报库主导航" style="position:sticky;top:0;z-index:20;background:rgba(245,245,247,.94);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;box-sizing:border-box"><div style="max-width:1280px;margin:0 auto;padding:9px 16px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch"><a href="../index.html" style="display:inline-flex;align-items:center;color:#1d1d1f;text-decoration:none;font-weight:800;font-size:14px;margin-right:auto;white-space:nowrap"><span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff;font-size:11px;font-weight:800;margin-right:7px;box-shadow:0 4px 10px rgba(0,113,227,.18)">DI</span>弹幕情报库</a><a href="today.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">今日情报</a><a href="match_situation.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">比赛局势</a><a href="history.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">历史库</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="intel_prematch.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">赛前情报</a><a href="intel_help.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">FAQ</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="pattern_decision_workspace.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态决策台</a><a href="pattern_atlas.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">形态图谱</a><span aria-hidden="true" style="width:1px;height:16px;background:#d8d8dd;margin:0 3px;flex:none"></span><a href="analytics.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">访问统计</a><a href="search.html" style="display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.055);color:#515154;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap">搜索</a></div></nav><div style="max-width:1280px;margin:4px auto 14px;padding:0 16px;font-size:12px;color:#6e6e73;font-family:-apple-system,'PingFang SC',sans-serif"><a href="../index.html" style="color:#6e6e73;text-decoration:none">首页</a> › <a href="history.html" style="color:#6e6e73;text-decoration:none">历史库</a> › <b style="color:#1d1d1f">5star-BEAST 2026-12-25 g2 end</b></div>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">CS2 · G2 GAME-REVIEW</div>
+      <h1>局中弹幕情报快照（G2）</h1>
+      <p class="subtitle"><strong>5star</strong> vs <strong>BEAST</strong> · 2026-12-25</p>
+      <div class="status" role="status">
+        <strong>局中·非终局，结果待定</strong>
+        <p>第 2 小局已结束（任务给定的虎扑官方比分确认），结果仍待官方核对。本页仅保存 G2 局末/局间快照，不把任何弹幕或闲聊作为最终赛果。</p>
+        <p>进度以弹幕口径呈现：本次切片没有可归属到 5star vs BEAST 的局内内容，因此仅能确认节点为 G2，无法由弹幕复核比分或比赛进程。</p>
+      </div>
+      <dl class="meta-grid">
+        <div>
+          <dt>节点</dt>
+          <dd>G2｜局末/局间<br><span class="confidence">GAME-REVIEW</span></dd>
+        </div>
+        <div>
+          <dt>数据窗口</dt>
+          <dd>14:22–15:10（北京）<br><span class="confidence">UTC 06:22–07:10</span></dd>
+        </div>
+        <div>
+          <dt>弹幕采集截止</dt>
+          <dd>15:10（北京）</dd>
+        </div>
+        <div>
+          <dt>样本与有效性</dt>
+          <dd>切片 310 条 · 138 位用户<br><span class="confidence">可归属本场：0 条</span></dd>
+        </div>
+      </dl>
+      <p class="coverage-note">
+        <span class="evidence">本场弹幕</span>
+        切片实际来自虎牙 CSBOY 官方房与 MO 房。全量复核显示内容围绕主播游玩 CS 1.6、画质与平台闲聊，没有目标队名、比分、地图或本局选手上下文；按“禁跨联赛混源”纪律，相关发言一律排除。其他平台或房间是否应采未在本任务中独立核验，完整性记为“待核验”；本页不存在可用于本场结论的有效弹幕证据。
+      </p>
+    </header>
+    <section aria-labelledby="section-1">
+      <h2 id="section-1"><span class="no">1</span>BP 锚点与地图禁选情报（弹幕讨论·非确认）</h2>
+      <p class="note">
+        地图、队伍×地图与选图归属均为<strong>弹幕口径·待官方</strong>。只有同时具备目标队名或本局上下文的发言才能进入本段；身份无法匹配时按数据缺口处理。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>情报项</th>
+              <th>本场发现</th>
+              <th>置信与验证</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>地图禁选</strong></td>
+              <td>
+                <span class="evidence">本场弹幕</span>
+                样本不足。切片没有出现 5star、BEAST、本场地图名或地图禁选上下文。15:02（北京）虽有“沙二T图了是吧”，但前后文是主播游玩 CS 1.6，目标赛事身份不成立，已排除，不能当作本场选图。
+              </td>
+              <td>
+                <strong>弹幕口径·待官方</strong><br>
+                当前有效样本为 0；地图与选图归属均无法判断。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>队伍×地图</strong></td>
+              <td>
+                <span class="evidence">本场弹幕</span>
+                样本不足。没有可归属到任一目标队伍的强图、弱图、地图胜率或历史交手表述。
+              </td>
+              <td>
+                <strong>不形成地图强弱势锚点</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>BP 后战绩情报</strong></td>
+              <td>
+                <span class="evidence">本场弹幕</span>
+                无战绩情报提及。目标比赛窗口内未检出“队伍×地图”历史战绩、胜率或禁选结果的可追索说法。
+              </td>
+              <td>
+                <strong>样本不足</strong><br>
+                不以切片外的历史画像替代本场数据。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="card" id="situation-card"><h2><span class="no">2</span>比赛局势</h2><h3 style="font-size:14px;margin:2px 0 8px">两队胜率（观众口径·非结论）</h3><!-- SITUATION:WIN:BEGIN --><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#0071e3;font-size:13px">5star</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#0071e3;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#0071e3;font-size:14px">50%</span></div><div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 96px;font-weight:650;color:#ff3b30;font-size:13px">BEAST</span><div style="flex:1;background:#eef0f3;border-radius:8px;height:18px;overflow:hidden"><div style="height:100%;width:50%;background:#ff3b30;border-radius:8px"></div></div><span style="flex:0 0 56px;text-align:right;font-weight:750;color:#ff3b30;font-size:14px">50%</span></div><div class="note">暂无显式胜负弹幕样本，暂按 50:50 展示（观众口径·非结论），随弹幕更新。</div><div class="note" data-sit-ts="1798182677" style="color:#8a8f98;font-size:11px;margin-top:2px">胜率更新于 15:11:17（北京时间）</div><!-- SITUATION:WIN:END --><h3 style="font-size:14px;margin:14px 0 8px">队员评分（虎扑·实时）</h3><!-- SITUATION:RATINGS:BEGIN --><div class="note">虎扑通用评分未提供选手归属，按评分混排：</div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">jiejie</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Siyi</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Zy88</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">3gl</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Aapestt</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">AccuracyTG</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Miami</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">clouden</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ariucle</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NEUZ</span><span style="font-weight:750;color:#0071e3;min-width:34px;text-align:right">0.0</span><span style="color:var(--sub);font-size:11px;min-width:44px;text-align:right">0人评</span></div><div class="note">来源：虎扑通用评分（每小局独立）· 炼狱小镇</div><div class="note" data-rat-ts="1798182680" style="color:#8a8f98;font-size:11px;margin-top:2px">评分更新于 15:11:20（北京时间）</div><!-- SITUATION:RATINGS:END --></div>
+    <section aria-labelledby="section-3">
+      <h2 id="section-3"><span class="no">3</span>方向性情报板（正锚 × 负锚 × 共识 × 灰信号条件预测）</h2>
+      <p class="note">
+        <span class="evidence">本场弹幕</span>
+        规则层共汇总 310 条弹幕，但身份复核未发现与 5star vs BEAST G2 发生关联的上下文。下列空结果为“证据不足”，不代表本场比赛没有真实方向或真实风险。
+      </p>
+      <div class="empty-state">
+        <strong>正锚点｜今日无锚点</strong>
+        <p>
+          <span class="evidence">本场弹幕</span>
+          样本不足。没有可归属于 5star 或 BEAST 的“看好谁赢”依据、对象、时间或可验证事项。
+        </p>
+      </div>
+      <div class="empty-state">
+        <strong>负锚点｜今日无锚点</strong>
+        <p>
+          <span class="evidence">本场弹幕</span>
+          样本不足。没有可归属于任一目标队伍或选手的“看衰谁输”依据，也没有可验证的失误、指挥或体系责任线索。
+        </p>
+      </div>
+      <div class="consensus-grid">
+        <article class="empty-state">
+          <strong>群体共识｜共识不足</strong>
+          <p>
+            <span class="evidence">本场弹幕</span>
+            规则层叙事给出正向 3、负向 2、净 +1，但这些计数来自缺少目标队名与比赛上下文的切片。排除身份不明的闲谈后，有效方向样本为 0，无法得出支持、看衰或分歧共识。
+          </p>
+          <p class="confidence">
+            叙事时间线分为 14:22、14:32、14:41、14:51、15:00 五段，整体标为“分歧”，未给出转折点；身份复核后，五段均不能归入本场比赛的群体共识。
+          </p>
+          <p class="confidence">样本量：切片 310 条 / 138 位用户；有效本场方向样本 0 条。</p>
+        </article>
+        <article class="empty-state">
+          <strong>中性候选二次判定｜0 条纳入方向板</strong>
+          <p>
+            <span class="evidence">本场弹幕</span>
+            <code>neutral_salvage</code> 的 40 组 / 85 条样本已逐组复核。其中“666”等可能含夸赞，“太虐了”等可能含情绪，但缺少目标队伍或本局对象；其余为表情、玩梗、画质与 CS 1.6 闲聊。没有可确认对象和方向的情绪，按规则不纳入方向板。
+          </p>
+        </article>
+      </div>
+      <div class="warning">
+        <span class="evidence">本场弹幕</span>
+        <strong>灰信号条件预测｜今日无灰信号。</strong>
+        当前没有可归属于目标队伍或选手的灰信号候选，因此不存在“若兑现则指向哪边”的条件方向；不得用切片外的身份不明发言补造预测。
+      </div>
+    </section>
+    <section aria-labelledby="section-4">
+      <h2 id="section-4"><span class="no">4</span>灰信号汇总（风险·观众质疑非结论）</h2>
+      <p class="note">
+        <span class="evidence">本场弹幕</span>
+        规则层命中 0 条；人工身份复核后，可归属到 5star vs BEAST G2 的灰信号仍为 0 条。
+      </p>
+      <div class="empty-state">
+        <strong>今日无灰信号</strong>
+        <p>
+          <span class="evidence">本场弹幕</span>
+          没有出现能够明确指向 5star、BEAST 或其本局选手的“故意送、假赛、剧本、卡盘、开挂”等观众质疑。切片中少量“回档队、报点队”发言出现在 CS 1.6 主播游玩语境，无法归属到目标比赛，已按跨源噪声整条排除，不作为任何队伍的风险标记。
+        </p>
+      </div>
+      <div class="discipline">
+        <strong>纪律：</strong>灰信号只能作风险标注与盘口对照素材，永远不能作为假赛、买分或作弊证据。本次无目标灰信号，也未提供目标市场盘口序列，因此不能推断价格失真、反向交易或任何条件收益。
+      </div>
+    </section>
+  </main>
+<script>if(location.search.indexOf("embed=1")>-1){document.querySelectorAll("nav").forEach(function(n){n.style.display="none"});document.querySelectorAll("div[style*='max-width:1020px']").forEach(function(n){n.style.display="none"});}</script><script src="analytics-config.js?v=20261109c" defer></script><script src="analytics.js?v=20261109c" defer></script><link rel="stylesheet" href="assistant.css?v=20261124a"><script src="assistant.js?v=20261124a" defer></script></body>
+</html>
